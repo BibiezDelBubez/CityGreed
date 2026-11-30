@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="it" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mappa rivali — Big Ambitions</title>
+<style>/*! Pico CSS, licenza MIT */
+__PICO__</style>
+<style>
+:root{--pico-font-size:13px;--pico-spacing:.55rem;--pico-form-element-spacing-vertical:.35rem;--pico-form-element-spacing-horizontal:.65rem;--panel:#181c25;--line:#2c3341;--mut:#98a3b5}
+html,body{height:100%}
+body{margin:0;height:100vh;display:flex;overflow:hidden}
+aside{width:290px;flex:none;background:var(--panel);overflow:auto;padding:12px}
+aside.l{border-right:1px solid var(--line)} aside.r{width:390px;border-left:1px solid var(--line)}
+body>main{flex:1;position:relative;min-width:0;background:#3d8391;padding:0;margin:0;width:auto}
+h1{font-size:1.25rem;margin:0 0 .7rem;display:flex;align-items:center;gap:.5rem}
+h2{font-size:.82rem;text-transform:uppercase;letter-spacing:.06em;color:var(--mut);margin:1.1rem 0 .35rem;display:flex;align-items:center;gap:.4rem}
+.ic{width:1.15em;height:1.15em;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#map{width:100%;height:100%;display:block;cursor:grab;touch-action:none} #map.drag{cursor:grabbing}
+#drop{display:block;width:100%;border:2px dashed #4a566b;border-radius:10px;padding:12px;text-align:center;cursor:pointer;margin:0}
+#drop .ic{width:22px;height:22px;display:block;margin:0 auto 4px}
+#drop.over{border-color:var(--pico-primary);background:#232a37}
+#info{color:var(--mut);margin-top:.4rem} .err{color:#ff8d8d}
+details.dropdown{margin-bottom:.4rem}
+details.dropdown>summary{margin-bottom:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+details.dropdown>summary+ul{max-height:320px;overflow:auto;z-index:20}
+details.dropdown>summary+ul li{display:flex;align-items:center;gap:.4rem}
+details.dropdown>summary+ul li>label{flex:1;display:flex;align-items:center;gap:.45rem;width:auto;margin:0;padding-block:.2rem}
+details.dropdown>summary+ul li>label input{margin:0;flex:none}
+li.tools{justify-content:flex-start;border-bottom:1px solid var(--line);padding-block:.3rem}
+li.tools button{width:auto;margin:0;padding:.1rem .6rem;font-size:.85rem}
+input[type=color]{width:28px;height:22px;padding:0;margin:0;border:0;background:none;flex:none;cursor:pointer}
+input[type=color]::-webkit-color-swatch-wrapper{padding:0}
+.sw{width:14px;height:14px;flex:none;border-radius:3px;background:#cbd3dd;display:inline-block}
+.sw.striped{background:repeating-linear-gradient(45deg,#cbd3dd 0 2.5px,#4a545f 2.5px 5px)}
+.sw.round{border-radius:50%}
+#reset{width:100%;margin:.5rem 0 0;display:flex;gap:.4rem;align-items:center;justify-content:center}
+#zoom{position:absolute;top:10px;left:10px;width:auto;margin:0}
+#zoom button{white-space:nowrap}
+#tip{position:fixed;pointer-events:none;background:#0d1014f2;border:1px solid var(--line);border-radius:8px;padding:8px 10px;display:none;max-width:290px;z-index:30}
+#card{position:absolute;right:10px;bottom:10px;background:#0d1014f2;border:1px solid var(--line);border-radius:10px;padding:12px 14px;display:none;min-width:240px}
+#card button{width:auto;margin:.5rem 0 0}
+#sum table{font-size:.92rem;margin:0}
+#sum td,#sum th{padding:3px 4px;text-align:right;background:transparent}
+#sum td:first-child,#sum th:first-child{text-align:left}
+#legend div{display:flex;align-items:center;gap:.5rem;padding:1px 0}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px}
+.note{color:var(--mut);font-size:.88rem;margin:.4rem 0}
+.over2{color:#ffb4a8;font-weight:600}
+.zl{fill:#fff;font-weight:700;text-anchor:middle;paint-order:stroke;stroke:#000a;pointer-events:none}
+.sl{fill:#cfd6df;text-anchor:middle;pointer-events:none}
+#gm use{pointer-events:none}
+</style>
+</head>
+<body>
+<aside class="l">
+  <h1><svg class="ic" data-ic="map-pin"></svg>Mappa rivali</h1>
+  <label id="drop"><svg class="ic" data-ic="upload"></svg>Trascina qui il salvataggio <b>.hsg</b><br>oppure clicca per sceglierlo<input id="file" type="file" accept=".hsg" hidden></label>
+  <div id="info">Il file viene letto solo nel tuo browser e non viene modificato.</div>
+  <h2><svg class="ic" data-ic="users"></svg>Chi mostrare</h2><details class="dropdown" id="ddOwners"></details>
+  <h2><svg class="ic" data-ic="eye"></svg>Cosa mostrare</h2><details class="dropdown" id="ddLayers"></details>
+  <div class="note"><i class="sw"></i> pieno: chi possiede il palazzo<br><i class="sw striped"></i> righe: chi ha il locale in affitto<br><i class="sw round"></i> tondo: chi gestisce l'attività. Bianco = tu.</div>
+  <h2><svg class="ic" data-ic="map-pin"></svg>Quartiere</h2><details class="dropdown" id="ddNb"></details>
+  <h2><svg class="ic" data-ic="building"></svg>Tipo di immobile</h2><details class="dropdown" id="ddBt"></details>
+  <h2><svg class="ic" data-ic="store"></svg>Tipo di attività</h2><details class="dropdown" id="ddBz"></details>
+  <button id="reset" class="secondary outline"><svg class="ic" data-ic="rotate-ccw"></svg>Azzera i filtri</button>
+  <h2><svg class="ic" data-ic="palette"></svg>Zone colorate</h2><details class="dropdown" id="ddZones"></details>
+  <h2><svg class="ic" data-ic="layers"></svg>Icone nei tondi</h2><div class="note">Compaiono ingrandendo la mappa.</div><div id="legend"></div>
+</aside>
+<main>
+  <svg id="map"><defs id="symbols"></defs><defs id="defs"></defs><g id="view"><g id="gbg"></g><g id="gzone"></g><g id="gb"></g><g id="gm"></g><g id="gt"></g></g></svg>
+  <div id="zoom" role="group"><button class="secondary" data-z="all">Tutta la città</button><button class="secondary" data-z="mh">Manhattan</button><button class="secondary" data-z="ic">Industry City</button><button class="secondary" data-z="ha">Hamptons</button></div>
+  <div id="card"></div>
+</main>
+<aside class="r"><h1>Confronto</h1><div id="sum" class="note">Carica un salvataggio.</div></aside>
+<div id="tip"></div>
+<script id="icondata" type="application/json">__ICONS__</script>
+<script id="gamedata" type="application/json">__DATA__</script>
+<script>
+"use strict";
+const D=JSON.parse(document.getElementById('gamedata').textContent);
+const $=s=>document.querySelector(s);
+const NS='http://www.w3.org/2000/svg';
+const el=(tag,attrs,parent)=>{const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(parent)parent.appendChild(e);return e};
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const nm=k=>D.names[k]||String(k||'').replace(/^ba:[a-z]+_/,'');
+const NB=x=>'ba:neighborhood_'+x;
+const SPECIAL=[
+ {key:'huang',name:'Huang Guo',nb:NB('midtown'),color:'#ee3ee0'},
+ {key:'ingrid',name:'Ingrid Schneider',nb:NB('garmentdistrict'),color:'#3fe02a'},
+ {key:'jessica',name:'Jessica Johnson',nb:NB('hellskitchen'),color:'#3d6bff'},
+ {key:'thierry',name:'Thierry L. Moreau',nb:NB('murrayhill'),color:'#ff3b3b'}];
+const OWNERS=[...SPECIAL,{key:'me',name:'Le mie',color:'#ffffff'},{key:'other',name:'Altri rivali',color:'#e0b84c',off:true}];
+const color=Object.fromEntries(OWNERS.map(o=>[o.key,o.color]));
+const shown=Object.fromEntries(OWNERS.map(o=>[o.key,!o.off]));
+const IC=JSON.parse(document.getElementById('icondata').textContent);
+const bizKey=t=>String(t||'').replace('ba:businesstype_','');
+const bizIcon=t=>IC.biz[bizKey(t)]||'store';
+const svgIcon=n=>`<svg class="ic" viewBox="0 0 24 24">${IC.svg[n]}</svg>`;
+const addrId=(s,n)=>s+'|'+n;
+const addrName=b=>b.n+' '+(D.streets[b.s]||b.s);
+let state=null; // {regs:Map, rivals:Map id->key, specials}
+
+/* ---------- lettore del salvataggio: gzip + formato binario Odin ---------- */
+function parseSave(buf){
+  const dv=new DataView(buf),u8=new Uint8Array(buf),types={};let p=0;
+  const u16d=new TextDecoder('utf-16le');
+  const B=()=>u8[p++];
+  const I=()=>{const v=dv.getInt32(p,true);p+=4;return v};
+  function str(){const w=B(),n=I();if(w>1||n<0)throw new Error('formato non riconosciuto');
+    let s='';
+    if(w===1){s=u16d.decode(u8.subarray(p,p+2*n));p+=2*n}
+    else{for(let i=0;i<n;i++)s+=String.fromCharCode(u8[p+i]);p+=n}
+    return s}
+  function type(){const e=B();if(e===47){const i=I();return types[i]=str()}if(e===48)return types[I()];if(e===46)return null;throw new Error('tipo sconosciuto')}
+  function entry(){
+    const e=B();
+    if(e===5||e===7||e===49)return[e,null,null];
+    if(e===6){p+=8;return[e,null,null]}
+    if(e===8){const n=I(),sz=I();p+=n*sz;return[e,null,null]}
+    const named=e%2===1,name=named?str():null,base=named?e:e-1;let v;
+    switch(base){
+      case 1:case 3:{type();if(base===1)p+=4;v=body();break}
+      case 9:case 11:v=I();break;
+      case 13:case 35:case 41:p+=16;v=null;break;
+      case 15:v=dv.getInt8(p);p+=1;break;
+      case 17:v=B();break;
+      case 19:v=dv.getInt16(p,true);p+=2;break;
+      case 21:v=dv.getUint16(p,true);p+=2;break;
+      case 23:v=I();break;
+      case 25:v=dv.getUint32(p,true);p+=4;break;
+      case 27:v=Number(dv.getBigInt64(p,true));p+=8;break;
+      case 29:v=Number(dv.getBigUint64(p,true));p+=8;break;
+      case 31:v=dv.getFloat32(p,true);p+=4;break;
+      case 33:v=dv.getFloat64(p,true);p+=8;break;
+      case 37:p+=2;v=null;break;
+      case 39:v=str();break;
+      case 43:v=!!B();break;
+      case 45:v=null;break;
+      default:throw new Error('voce sconosciuta '+e+' alla posizione '+p);
+    }
+    return[e,name,v]
+  }
+  function body(){
+    const node={};
+    for(;;){
+      if(p>=u8.length)throw new Error('file troncato');
+      const[e,name,v]=entry();
+      if(e===5)return node;
+      if(e===6){const a=[];for(;;){const[e2,,v2]=entry();if(e2===7)break;a.push(v2)}node.$items=a}
+      else if(e!==8&&name!==null)node[name]=v;
+    }
+  }
+  return entry()[2];
+}
+async function loadFile(file){
+  const info=$('#info');info.className='';info.textContent='Leggo '+file.name+'…';
+  try{
+    const stream=file.stream().pipeThrough(new DecompressionStream('gzip'));
+    const buf=await new Response(stream).arrayBuffer();
+    const root=parseSave(buf);
+    if(!root||!root.BuildingRegistrations)throw new Error('non sembra un salvataggio di Big Ambitions');
+    apply(root);
+    info.innerHTML='<b>'+esc(root.SaveGameName||file.name)+'</b> · giorno '+esc(root.Day)+' · build '+esc(root.buildNumberAtLastSave)+
+      '<br>Dopo aver salvato in gioco, trascina di nuovo il file.';
+  }catch(err){info.className='err';info.textContent='Non riesco a leggere il file: '+err.message}
+}
+function apply(root){
+  const regs=new Map();
+  for(const r of root.BuildingRegistrations.$items)regs.set(addrId(r.StreetName,r.StreetNumber),r);
+  const nbOf=new Map(D.buildings.map(b=>[addrId(b.s,b.n),b.nb]));
+  const rivals=new Map(),specials={};
+  const sp=(root.specialRivalStates&&root.specialRivalStates.$items)||[];
+  const slug={huang:'huang_guo',ingrid:'ingrid_schneider',jessica:'jessica_johnson',thierry:'thierry_laurent_moreau'};
+  for(const s of sp){
+    const keys=(s.sentMessageKeys&&s.sentMessageKeys.$items)||[];
+    let who=SPECIAL.find(r=>keys.some(k=>String(k).includes(slug[r.key])));
+    if(!who){ // quartiere in cui ha piu' attivita'
+      const c={};for(const[id,r]of regs)if(r.businessOwnerRivalId===s.rivalId){const n=nbOf.get(id);c[n]=(c[n]||0)+1}
+      const top=Object.entries(c).sort((a,b)=>b[1]-a[1])[0];
+      if(top)who=SPECIAL.find(r=>r.nb===top[0]);
+    }
+    if(who){rivals.set(s.rivalId,who.key);specials[who.key]=s}
+  }
+  const owned=new Set();
+  for(const e of (root.realEstate&&root.realEstate.$items)||[]){const a=e&&e.address;if(a)owned.add(addrId(a.streetName,a.streetNumber))}
+  state={regs,rivals,specials,owned,unknown:sp.length-rivals.size};
+  fillFilters();draw();summary();
+}
+const ownerKey=id=>!id?null:(state.rivals.get(id)||'other');
+function info(b){
+  const id=addrId(b.s,b.n),r=state&&state.regs.get(id);
+  if(!r)return{prop:null,tenant:null,biz:null,type:null,mine:false};
+  const type=r.businessTypeName&&!r.businessTypeName.endsWith('_empty')?r.businessTypeName:null;
+  const owns=state.owned.has(id),rented=!!r.RentedByPlayer,bo=r.businessOwnerRivalId;
+  const prop=owns?'me':ownerKey(r.buildingOwnerRivalId);
+  const tenant=rented?(owns?null:'me'):(bo&&bo!==r.buildingOwnerRivalId?ownerKey(bo):null);
+  const biz=!type?null:(bo&&!rented?ownerKey(bo):(rented||owns?'me':null));
+  return{r,type,mine:rented||owns,prop,tenant,biz};
+}
+
+/* ---------- mappa ---------- */
+const Y=z=>-z; // nord in alto
+const path=rings=>rings.map(r=>'M'+r.map(p=>p[0]+' '+Y(p[1])).join('L')+'Z').join('');
+function drawBase(){
+  const g=$('#gbg');
+  const fill={hland:'#4c7040',base:'#2f333b',walk:'#8a908f',grass:'#4c7040',road:'#2f333b',bld:'#555c60'};
+  for(const k of ['hland','base','walk','grass','road','bld']){
+    el('path',{d:(D.bg[k]||[]).map(path).join(' '),fill:fill[k],'fill-rule':'evenodd'},g);
+  }
+  for(const[name,x,z,vert]of D.labels){
+    const t=el('text',{x,y:Y(z),class:'sl','font-size':9},g);t.textContent=name;
+    if(vert)t.setAttribute('transform',`rotate(-90 ${x} ${Y(z)})`);
+  }
+}
+const zoneColor=Object.fromEntries(Object.entries(D.zones).map(([k,v])=>[k,v.color])),zoneOn=Object.fromEntries(Object.keys(D.zones).map(k=>[k,true]));
+function drawZones(){
+  const g=$('#gzone'),t=$('#gt');g.textContent='';t.textContent='';
+  const k=view.k;
+  for(const[nb,z]of Object.entries(D.zones)){
+    const[x0,z0,x1,z1]=z.box;
+    if(zoneOn[nb])el('rect',{x:x0,y:Y(z1),width:x1-x0,height:z1-z0,fill:zoneColor[nb],'fill-opacity':.16,stroke:zoneColor[nb],'stroke-width':2.5,'vector-effect':'non-scaling-stroke'},g);
+    if(k<1.3){
+      const cx=nb.endsWith('thehamptons')?-3000:(x0+x1)/2,cy=Y(z1)+22/k;
+      const f=Math.min(1,Math.max(.62,k/.8));const lab=el('text',{x:cx,y:cy,class:'zl','font-size':14*f/k,'stroke-width':3/k},t);lab.textContent=nm(nb);
+      const r=SPECIAL.find(s=>s.nb===nb);
+      if(r){const l2=el('text',{x:cx,y:cy+15*f/k,class:'zl','font-size':11*f/k,'stroke-width':3/k},t);l2.textContent=r.name;l2.style.fill=color[r.key]}
+    }
+  }
+}
+const sel={nb:new Set(),bt:new Set(),bz:new Set()}; // vuoto = nessun filtro
+const layers={prop:true,rent:true,biz:true};
+function visible(b){
+  const i=info(b);
+  const pick=(on,key)=>on&&key&&shown[key]?key:null;
+  if((sel.nb.size&&!sel.nb.has(b.nb))||(sel.bt.size&&!sel.bt.has(b.bt))||(sel.bz.size&&!sel.bz.has(i.type)))return{i,prop:null,tenant:null,biz:null};
+  return{i,prop:pick(layers.prop,i.prop),tenant:pick(layers.rent,i.tenant),biz:pick(layers.biz,i.biz)};
+}
+const ink=hex=>{const n=parseInt(hex.slice(1),16),L=.299*(n>>16)+.587*(n>>8&255)+.114*(n&255);return L>140?'#10131a':'#ffffff'};
+function patterns(){
+  const d=$('#defs'),k=view.k;d.textContent='';
+  for(const o of OWNERS){
+    const p=el('pattern',{id:'h_'+o.key,patternUnits:'userSpaceOnUse',width:6,height:6,patternTransform:`scale(${1/k}) rotate(45)`},d);
+    el('rect',{width:3,height:6,fill:color[o.key]},p);
+  }
+}
+const nodes=[];
+function buildShapes(){
+  const g=$('#gb');
+  for(const b of D.buildings){
+    if(!b.c)continue;
+    const e=el('path',{d:path(b.p),fill:'#6a7176',stroke:'#23272c','stroke-width':.7,'vector-effect':'non-scaling-stroke'},g);
+    e.addEventListener('mousemove',ev=>tip(ev,b));
+    e.addEventListener('mouseleave',()=>$('#tip').style.display='none');
+    e.addEventListener('click',()=>{if(!moved)card(b)});
+    const h=el('path',{d:path(b.p),fill:'none','pointer-events':'none'},g);
+    nodes.push([b,e,h]);
+  }
+}
+function draw(){
+  drawZones();
+  document.querySelectorAll('.sl').forEach(s=>s.setAttribute('font-size',Math.min(9,13/view.k)));
+  const gm=$('#gm');gm.textContent='';
+  const k=view.k,r=Math.max(3.4,Math.min(8,4.6/k));
+  patterns();
+  for(const[b,e,h]of nodes){
+    const v=visible(b);
+    e.setAttribute('fill',v.prop?color[v.prop]:'#6a7176');
+    h.setAttribute('fill',v.tenant?`url(#h_${v.tenant})`:'none');
+    e.setAttribute('stroke',v.tenant?color[v.tenant]:'#23272c');
+    e.setAttribute('stroke-width',v.tenant?1.5:.7);
+    if(v.biz&&v.i.type){
+      let[px,pz]=b.c;
+      if(b.m){const dx=b.m[0]-px,dz=b.m[1]-pz,d=Math.hypot(dx,dz);if(d>0){const s=Math.min(1,(r+.5)/d);px+=dx*s;pz+=dz*s}}
+      const m=el('g',{transform:`translate(${px} ${Y(pz)})`},gm);
+      m.addEventListener('mousemove',ev=>tip(ev,b));
+      m.addEventListener('mouseleave',()=>$('#tip').style.display='none');
+      m.addEventListener('click',()=>{if(!moved)card(b)});
+      el('circle',{r,fill:color[v.biz],stroke:'#000','stroke-width':r*.18},m);
+      if(k*r>=7){const s=r*1.35;el('use',{href:'#i_'+bizIcon(v.i.type),x:-s/2,y:-s/2,width:s,height:s,fill:'none',stroke:ink(color[v.biz]),'stroke-width':2.2,'stroke-linecap':'round','stroke-linejoin':'round'},m)}
+    }
+  }
+}
+function rows(b){
+  const i=info(b),own=key=>key?(key==='me'?'Tu':key==='other'?'Altro rivale':OWNERS.find(o=>o.key===key).name):'—';
+  return `<b>${esc(addrName(b))}</b><br>${esc(nm(b.nb))} · ${esc(nm(b.bt))} · ${esc(b.q)} m² · traffico ${esc(b.tr)}`+
+   (state?`<br>Proprietario: <b>${esc(own(i.prop))}</b>`+(i.tenant?`<br>In affitto a: <b>${esc(own(i.tenant))}</b>`:'')+
+    (i.type?`<br>Attività: <b>${esc(nm(i.type))}</b>${i.r.BusinessName?' “'+esc(i.r.BusinessName)+'”':''}<br>Gestita da: <b>${esc(own(i.biz))}</b>`:'<br>Nessuna attività')+
+    '':'');
+}
+function tip(ev,b){const t=$('#tip');t.innerHTML=rows(b);t.style.display='block';t.style.left=Math.min(ev.clientX+14,innerWidth-290)+'px';t.style.top=Math.min(ev.clientY+14,innerHeight-130)+'px'}
+function card(b){const c=$('#card');c.innerHTML=rows(b)+'<br><button id="cx" class="secondary">Chiudi</button>';c.style.display='block';$('#cx').onclick=()=>c.style.display='none'}
+
+/* ---------- zoom e spostamento ---------- */
+const svg=$('#map'),view={k:1,x:0,y:0};let moved=false,drag=null,raf=0,lastK=0;
+function applyView(){
+  $('#view').setAttribute('transform',`translate(${view.x} ${view.y}) scale(${view.k})`);
+  if(Math.abs(Math.log(view.k/(lastK||1e-9)))>.15&&!raf)raf=requestAnimationFrame(()=>{raf=0;lastK=view.k;draw()});
+}
+function fit(x0,z0,x1,z1){
+  const w=svg.clientWidth,h=svg.clientHeight;
+  view.k=Math.min(w/(x1-x0),h/(z1-z0))*.95;
+  view.x=w/2-view.k*(x0+x1)/2;view.y=h/2-view.k*Y((z0+z1)/2);lastK=0;applyView();
+}
+const AREAS={all:[-3420,-1760,520,600],mh:[-620,-460,460,530],ic:[-1900,-1570,-1320,-680],ha:[-3380,-1760,-2300,-950]};
+document.querySelectorAll('#zoom button').forEach(b=>b.onclick=()=>fit(...AREAS[b.dataset.z]));
+svg.addEventListener('wheel',e=>{e.preventDefault();const r=svg.getBoundingClientRect(),mx=e.clientX-r.left,my=e.clientY-r.top;
+  const k=Math.max(.12,Math.min(12,view.k*Math.exp(-e.deltaY*.0015))),f=k/view.k;view.x=mx-(mx-view.x)*f;view.y=my-(my-view.y)*f;view.k=k;applyView()},{passive:false});
+svg.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY,vx:view.x,vy:view.y};moved=false});
+addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.abs(dx)+Math.abs(dy)>4){moved=true;svg.classList.add('drag')}if(moved){view.x=drag.vx+dx;view.y=drag.vy+dy;applyView()}});
+addEventListener('pointerup',()=>{drag=null;svg.classList.remove('drag')});
+
+/* ---------- pannelli ---------- */
+function dropdown(id,items,opt){
+  // items: [{key,label,checked,color}], opt: {empty,all,filter,change,recolor}
+  const d=$(id);d.innerHTML='<summary></summary><ul></ul>';
+  const sum=d.querySelector('summary'),ul=d.querySelector('ul'),boxes=[];
+  const label=()=>{const on=boxes.filter(x=>x.box.checked);
+    sum.textContent=!on.length?opt.empty:(!opt.filter&&on.length===boxes.length)?opt.all:on.length<=2?on.map(x=>x.label).join(', '):on.length+' selezionati'};
+  const emit=()=>{label();opt.change(new Set(boxes.filter(x=>x.box.checked).map(x=>x.key)))};
+  const tools=document.createElement('li');tools.className='tools';
+  for(const[text,val]of opt.filter?[['Azzera',false]]:[['Tutti',true],['Nessuno',false]]){
+    const btn=document.createElement('button');btn.type='button';btn.className='secondary outline';btn.textContent=text;
+    btn.onclick=()=>{boxes.forEach(x=>x.box.checked=val);emit()};tools.appendChild(btn)}
+  ul.appendChild(tools);
+  for(const it of items){
+    const li=document.createElement('li');
+    li.innerHTML=`<label><input type="checkbox" ${it.checked?'checked':''}>${it.mark||''}<span>${esc(it.label)}</span></label>`+(it.color?`<input type="color" value="${it.color}" title="Cambia colore">`:'');
+    const box=li.querySelector('input[type=checkbox]');box.value=it.key;box.onchange=emit;
+    boxes.push({key:it.key,label:it.short||it.label,box});
+    if(it.color)li.querySelector('input[type=color]').oninput=e=>opt.recolor(it.key,e.target.value);
+    ul.appendChild(li);
+  }
+  label();
+}
+function ownerMenus(){
+  dropdown('#ddOwners',OWNERS.map(o=>({key:o.key,label:o.name,short:o.name.split(' ')[0]==='Le'?'Le mie':o.name.split(' ')[0],checked:shown[o.key],color:color[o.key]})),
+    {empty:'Nessuno',all:'Tutti',change:s=>{for(const o of OWNERS)shown[o.key]=s.has(o.key);draw()},recolor:(k,c)=>{color[k]=c;draw();summary()}});
+}
+function filterMenu(id,key,values,all,mark){
+  for(const v of [...sel[key]])if(!values.includes(v))sel[key].delete(v);
+  dropdown(id,values.map(v=>({key:v,label:nm(v),checked:sel[key].has(v),mark:mark?mark(v):''})),
+    {empty:all,filter:true,change:s=>{sel[key]=s;draw()}});
+}
+const byName=a=>[...a].sort((x,y)=>nm(x).localeCompare(nm(y)));
+function controls(){
+  $('#symbols').innerHTML=Object.entries(IC.svg).map(([n,s])=>`<symbol id="i_${n}" viewBox="0 0 24 24">${s}</symbol>`).join('');
+  document.querySelectorAll('svg[data-ic]').forEach(s=>{s.setAttribute('viewBox','0 0 24 24');s.innerHTML=IC.svg[s.dataset.ic]});
+  ownerMenus();
+  dropdown('#ddLayers',[{key:'prop',label:'Di proprietà',checked:true,mark:'<i class="sw"></i>'},{key:'rent',label:'In affitto',checked:true,mark:'<i class="sw striped"></i>'},{key:'biz',label:'Attività',checked:true,mark:'<i class="sw round"></i>'}],
+    {empty:'Niente',all:'Tutto',change:s=>{for(const k in layers)layers[k]=s.has(k);draw()}});
+  filterMenu('#ddNb','nb',byName(Object.keys(D.zones)),'Tutti i quartieri');
+  filterMenu('#ddBt','bt',byName(new Set(D.buildings.map(b=>b.bt))),'Tutti');
+  filterMenu('#ddBz','bz',[],'Tutte');
+  dropdown('#ddZones',Object.keys(D.zones).map(k=>({key:k,label:nm(k),checked:true,color:zoneColor[k]})),
+    {empty:'Nessuna',all:'Tutte',change:s=>{for(const k in zoneOn)zoneOn[k]=s.has(k);drawZones()},recolor:(k,c)=>{zoneColor[k]=c;drawZones()}});
+  $('#reset').onclick=()=>{sel.nb.clear();sel.bt.clear();sel.bz.clear();
+    document.querySelectorAll('#ddNb input,#ddBt input,#ddBz input').forEach(i=>i.checked=false);
+    for(const[id,text]of[['#ddNb','Tutti i quartieri'],['#ddBt','Tutti'],['#ddBz','Tutte']])$(id+' summary').textContent=text;draw()};
+}
+function fillFilters(){
+  const t=new Set();for(const b of D.buildings){const i=info(b);if(i.type)t.add(i.type)}
+  const types=byName(t);
+  filterMenu('#ddBz','bz',types,'Tutte',v=>svgIcon(bizIcon(v)));
+  $('#legend').innerHTML=types.map(k=>`<div>${svgIcon(bizIcon(k))}<span>${esc(nm(k))}</span></div>`).join('');
+}
+function summary(){
+  if(!state)return;
+  const all=D.buildings.map(b=>[b,info(b)]);
+  const head='<tr><th></th>'+SPECIAL.map(s=>`<th><span class="dot" style="background:${color[s.key]}"></span>${esc(s.name.split(' ')[0])}</th>`).join('')+'</tr>';
+  const count=f=>SPECIAL.map(s=>all.filter(([b,i])=>f(b,i,s)).length);
+  const tr=(label,vals)=>`<tr><td>${esc(label)}</td>${vals.map(v=>`<td>${v||'·'}</td>`).join('')}</tr>`;
+  const table=(title,body)=>`<h2>${title}</h2><table>${head}${body}</table>`;
+  const uniq=f=>[...new Set(all.map(f).filter(Boolean))];
+  let h='';
+  if(state.unknown>0)h+=`<div class="err">${state.unknown} rivali principali non identificati.</div>`;
+  h+=table('Stato',
+    tr('Rivalità attiva',SPECIAL.map(s=>state.specials[s.key]?(state.specials[s.key].isActive?'SÌ':'no'):'?'))+
+    tr('Sconfitto',SPECIAL.map(s=>state.specials[s.key]?(state.specials[s.key].isDefeated?'SÌ':'no'):'?'))+
+    tr('Immobili di proprietà',count((b,i,s)=>i.prop===s.key))+
+    tr('Locali in affitto',count((b,i,s)=>i.tenant===s.key))+
+    tr('Attività in totale',count((b,i,s)=>i.biz===s.key))+
+    tr('… in palazzo suo',count((b,i,s)=>i.biz===s.key&&i.prop===s.key))+
+    tr('… in affitto',count((b,i,s)=>i.biz===s.key&&i.tenant===s.key)));
+  const mineN=f=>all.filter(([b,i])=>f(i)).length;
+  h+=`<div class="note">Tu: ${mineN(i=>i.prop==='me')} immobili di proprietà, ${mineN(i=>i.tenant==='me')} locali in affitto.</div>`;
+  h+=table('Nel quartiere del rivale',
+    tr('Sue attività',count((b,i,s)=>i.biz===s.key&&b.nb===s.nb))+
+    tr('Sue proprietà',count((b,i,s)=>i.prop===s.key&&b.nb===s.nb))+
+    tr('Suoi affitti',count((b,i,s)=>i.tenant===s.key&&b.nb===s.nb))+
+    tr('Tue attività',SPECIAL.map(s=>{const n=all.filter(([b,i])=>b.nb===s.nb&&i.mine&&i.type&&!['headquarters','warehouse','factory'].includes(bizKey(i.type))).length;return n>2?`<span class="over2">${n}</span>`:n})));
+  h+='<div class="note">“Tue attività” esclude sedi, magazzini e fabbriche. La soglia di 2 viene dalla community; l’esclusione è una deduzione dal tuo salvataggio.</div>';
+  h+=table('Tuoi affitti nei suoi immobili',
+    tr('Con attività',count((b,i,s)=>i.mine&&i.prop===s.key&&i.type))+
+    tr('Senza attività',count((b,i,s)=>i.mine&&i.prop===s.key&&!i.type)));
+  const nbs=Object.keys(D.zones);
+  h+=table('Proprietà per quartiere',nbs.map(n=>tr(nm(n),count((b,i,s)=>i.prop===s.key&&b.nb===n))).join(''));
+  h+=table('Affitti per quartiere',nbs.map(n=>tr(nm(n),count((b,i,s)=>i.tenant===s.key&&b.nb===n))).join(''));
+  h+=table('Attività per quartiere',nbs.map(n=>tr(nm(n),count((b,i,s)=>i.biz===s.key&&b.nb===n))).join(''));
+  h+=table('Proprietà per tipo di immobile',uniq(([b,i])=>SPECIAL.some(s=>s.key===i.prop)&&b.bt).map(t=>tr(nm(t),count((b,i,s)=>i.prop===s.key&&b.bt===t))).join(''));
+  h+=table('Affitti per tipo di immobile',uniq(([b,i])=>SPECIAL.some(s=>s.key===i.tenant)&&b.bt).map(t=>tr(nm(t),count((b,i,s)=>i.tenant===s.key&&b.bt===t))).join(''));
+  const types=uniq(([b,i])=>SPECIAL.some(s=>s.key===i.biz)&&i.type);
+  const tot=t=>count((b,i,s)=>i.biz===s.key&&i.type===t).reduce((a,c)=>a+c,0);
+  h+=table('Attività per tipo',types.sort((a,b)=>tot(b)-tot(a)).map(t=>tr(nm(t),count((b,i,s)=>i.biz===s.key&&i.type===t))).join(''));
+  const lost=D.buildings.filter(b=>!b.c&&(()=>{const i=info(b);return SPECIAL.some(s=>s.key===i.prop||s.key===i.biz)})());
+  if(lost.length)h+='<div class="note">Contati ma non disegnati (posizione non trovata): '+lost.map(b=>esc(addrName(b))).join(', ')+'.</div>';
+  const known=new Set(D.buildings.map(b=>addrId(b.s,b.n))),extra=[...state.regs.keys()].filter(k=>!known.has(k)).length;
+  if(extra)h+=`<div class="err">${extra} indirizzi del salvataggio non esistono nei dati mappa: il gioco è stato aggiornato.</div>`;
+  const s=$('#sum');s.className='';s.innerHTML=h;
+}
+
+const drop=$('#drop');
+$('#file').onchange=e=>{if(e.target.files[0])loadFile(e.target.files[0]);e.target.value=''};
+addEventListener('dragover',e=>{e.preventDefault();drop.classList.add('over')});
+addEventListener('dragleave',e=>{if(!e.relatedTarget)drop.classList.remove('over')});
+addEventListener('drop',e=>{e.preventDefault();drop.classList.remove('over');if(e.dataTransfer.files[0])loadFile(e.dataTransfer.files[0])});
+
+controls();drawBase();buildShapes();fit(...AREAS.mh);draw();
+</script>
+</body>
+</html>
