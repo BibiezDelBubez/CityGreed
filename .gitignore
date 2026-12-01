@@ -1,8 +1,5 @@
-# salvataggi di gioco
 *.hsg
 *.hsg.meta
-
-# copia compressa dei sorgenti (sono gia in src/)
-sorgenti.zip
-
 __pycache__/
+*.pyc
+*.log

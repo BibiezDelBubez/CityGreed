@@ -1,0 +1,5 @@
+# serve solo per `python build.py extract` (estrazione dal gioco); la pagina HTML non ha dipendenze
+UnityPy>=1.25
+TypeTreeGeneratorAPI
+shapely>=2.0
+numpy
