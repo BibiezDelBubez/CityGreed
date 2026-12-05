@@ -1,7 +1,9 @@
 /* ---------- Rifornimenti, colonne: una sola definizione per tabella, ordinamento, totali ed esportazione ---------- */
 const RAW7_LABEL = 'Venduto ultimi 7 giorni', EST_LABEL = 'Stima settimana prossima';   // usate nelle due tabelle e nella spiegazione
+const NOT_AVAILABLE = '<span class="note">n.d.</span>';
+const orNotAvailable = (v, format) => v === null ? NOT_AVAILABLE : format(v);
 const variabilityBadge = cv => {
-  if (cv === null) return '<span class="note">n.d.</span>';
+  if (cv === null) return NOT_AVAILABLE;
   return `<span class="cv ${cv < .12 ? 'ok' : cv < .25 ? 'mid' : 'high'}">${Math.round(cv * 100)}%</span>`;
 };
 /* opzioni: text (colonna di testo), sum (totale in fondo), orderOnly (solo prodotti da importare), exportOnly (non in tabella),
@@ -17,6 +19,8 @@ const PRODUCT_COLUMNS = [
   column('need',  'Fabbisogno', needOf, {sum: true, orderOnly: true}),
   column('stock', 'Scorte oggi', r => r.stock.total, {sum: true}),
   column('order', 'Da ordinare', orderOf, {sum: true, orderOnly: true, format: v => `<b>${fmt(v)}</b>`, csv: orderOf}),
+  column('boxSize', 'Pezzi per scatola', boxSizeOf, {format: v => orNotAvailable(v, fmt)}),
+  column('boxes', 'Scatole da ordinare', boxesOf, {sum: true, orderOnly: true, format: v => orNotAvailable(v, n => `<b>${fmt(n)}</b>`)}),
   column('code',     'Codice', r => slug(r.key), {exportOnly: true}),
   column('imported', 'Importazione attiva', r => r.imported ? 'sì' : 'no', {exportOnly: true})];
 const shopColumns = length => [

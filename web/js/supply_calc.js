@@ -57,3 +57,7 @@ function computeSupply(types) {
 const baseOf = r => supply.base === 'robust' ? r.est : r.raw7;
 const needOf = r => Math.ceil(baseOf(r) * (1 + supply.margin / 100));
 const orderOf = r => supply.useStock ? Math.max(0, needOf(r) - Math.ceil(Math.max(0, r.stock.total - baseOf(r) / CYCLE * r.wait))) : needOf(r);
+/* Scatole: il gioco ordina e conserva a scatole intere. Pezzi per scatola da data/box_sizes.json (D.boxes); capienza degli scaffali dai testi di aiuto del gioco. */
+const PALLET_SHELF_BOXES = 60, STORAGE_SHELF_BOXES = 16;
+const boxSizeOf = r => D.boxes[slug(r.key)] ?? null;
+const boxesOf = r => boxSizeOf(r) ? Math.ceil(orderOf(r) / boxSizeOf(r)) : null;   // null = misura della scatola sconosciuta

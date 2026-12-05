@@ -10,9 +10,14 @@ _SHARED_TAIL = ('fileinput',)
 _SHARED_STYLE = ('base', 'menus', 'sidebar')
 
 
-def _supply_data(city):
-    """Rifornimenti non disegna nulla: gli bastano nomi, strade e l'indirizzo di ogni edificio."""
-    return {'names': city['names'], 'streets': city['streets'], 'buildings': [{'s': b['s'], 'n': b['n']} for b in city['buildings']]}
+def _map_data(city, root):
+    return city
+
+
+def _supply_data(city, root):
+    """Rifornimenti non disegna nulla: gli bastano nomi, strade, l'indirizzo di ogni edificio e i pezzi per scatola."""
+    return {'names': city['names'], 'streets': city['streets'], 'buildings': [{'s': b['s'], 'n': b['n']} for b in city['buildings']],
+            'boxes': json.loads(_read(root, 'data', 'box_sizes.json'))}
 
 
 PAGES = {
@@ -21,7 +26,7 @@ PAGES = {
         'scripts': _SHARED_HEAD + ('map_config', 'display', 'place', 'canvas', 'basemap', 'buildings', 'info', 'controls', 'summary', 'search')
                    + _SHARED_TAIL + ('main_map',),
         'styles': _SHARED_STYLE + ('map_tools', 'map', 'summary'),
-        'data': lambda city: city},
+        'data': _map_data},
     'supply': {
         'file': 'rifornimenti.html', 'label': 'Rifornimenti', 'tools': None, 'content': 'supply',
         'scripts': _SHARED_HEAD + ('format', 'stats', 'supply_sources', 'supply_calc', 'datatable', 'supply_columns', 'supply_help',
@@ -51,7 +56,7 @@ def build_page(root, city_json, out_dir, key):
     """Scrive la pagina `key` in out_dir e ne restituisce il percorso."""
     web, page = os.path.join(root, 'web'), PAGES[key]
     safe = lambda s: s.replace('</', '<\\/')       # un dato non deve poter chiudere il tag <script>
-    data = json.dumps(page['data'](json.loads(_read(city_json))), separators=(',', ':'), ensure_ascii=False)
+    data = json.dumps(page['data'](json.loads(_read(city_json)), root), separators=(',', ':'), ensure_ascii=False)
     parts = {
         'TITLE': page['label'],
         'NAV': _nav(key),

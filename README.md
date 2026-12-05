@@ -33,6 +33,7 @@ Su Windows i salvataggi si trovano qui:
 ### Pagina Rifornimenti
 
 - Per ogni prodotto: negozi che lo vendono, unità vendute negli ultimi 7 giorni completi, stima per la settimana prossima, tendenza, variabilità, fabbisogno con il margine di sicurezza (predefinito 10%), scorte di oggi e quantità da ordinare.
+- Scatole: «Scatole da ordinare» divide la quantità da ordinare per i pezzi per scatola del prodotto (per eccesso) e sopra la tabella c'è il totale con gli scaffali che occupa (per pallet: 60 scatole, di magazzino: 16). I pezzi per scatola stanno in `data/box_sizes.json`.
 - Le scorte sono quelle dentro tutti i tuoi edifici con attività (scaffali, magazzini, sedi, fabbrica). Da ordinare = fabbisogno meno le scorte che resteranno alla prossima consegna delle importazioni (scorte di oggi meno il consumo dei giorni che mancano). La spunta «Sottrai le scorte» le esclude.
 - «Da importare» elenca solo i prodotti con un ordine di importazione attivo; gli altri (li fabbrichi tu o li compri all'ingrosso) stanno in «Senza importazione attiva» e non entrano nel totale.
 - Clic su un prodotto: ripartizione per tipo di attività. Tabella separata per negozio.
@@ -84,6 +85,7 @@ Ogni informazione e ogni passaggio vivono in un solo posto.
 | `citygreed/shapes.py`, `background.py`, `labels.py`, `layout.py` | dai dati grezzi alla mappa: sagome, sfondo e strade, nomi delle strade, assemblaggio finale |
 | `citygreed/page.py` | compone le pagine HTML: `PAGES` elenca, per ognuna, parti HTML, stili, script e dati |
 | `data/city.json` | dati della mappa estratti dal gioco (build 3682) |
+| `data/box_sizes.json` | pezzi per scatola di ogni prodotto (non sono nei file del gioco: vedi Crediti) |
 | `web/index.html` | lo scheletro comune alle due pagine, con i segnaposto che `build.py html` riempie |
 | `web/html/` | le parti specifiche di ogni pagina: `map_tools`, `map`, `supply` |
 | `web/css/` | lo stile, un file per area: `base`, `menus`, `sidebar` (comuni); `map_tools`, `map`, `summary` (Mappa); `datatable`, `supply` (Rifornimenti) |
@@ -147,4 +149,5 @@ Esistono altri strumenti che leggono i salvataggi. Questo non li sostituisce: fa
 
 - [Pico CSS](https://picocss.com) 2.1.1, licenza MIT.
 - Icone [Lucide](https://lucide.dev) 1.84.0, licenza ISC (alcune derivate da Feather, licenza MIT).
+- I pezzi per scatola (`data/box_sizes.json`) vengono dalla tabella «Goods» di [bigambitionsdb.com](https://bigambitionsdb.com/en/goods.html), non dai file del gioco; li ho confrontati con i salvataggi (nessuna scatola sugli scaffali ne contiene più del valore in tabella e, per 64 prodotti su 65, la più piena ne contiene esattamente quel numero). `paperbag` (1000) manca in quella tabella: viene dai salvataggi.
 - Big Ambitions e i dati ricavati dai suoi file (sagome, indirizzi, nomi) appartengono a Hovgaard Games.
