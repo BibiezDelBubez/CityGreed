@@ -1,0 +1,10 @@
+/* Tabella generica con totali, ordinamento e dettaglio */
+table.data{width:100%;font-size:.92rem}
+table.data th,table.data td{padding:4px 8px}
+table.data th.num,table.data td.num{text-align:right;font-variant-numeric:tabular-nums}
+table.data th[data-sort]{cursor:pointer;white-space:nowrap;user-select:none}
+table.data tr.p{cursor:pointer}
+table.data tr.p:hover td{background:#232b3a}
+table.data tr.sub>td{padding:0 0 6px 28px;background:#11151c}
+table.data tr.sub table{font-size:.88rem;margin:0}
+table.data tfoot td{border-top:2px solid var(--line);font-weight:600}

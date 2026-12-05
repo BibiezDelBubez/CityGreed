@@ -1,7 +1,7 @@
 """Lettura dei file Unity del gioco: classi, trasformazioni 3D e riferimenti tra file.
 
-Tutto cio' che negli script di estrazione era ripetuto (tabella delle classi, matematica dei
-quaternioni, risalita della gerarchia dei Transform, caricamento dei file) vive solo qui.
+Tutto cio' che negli script di estrazione era ripetuto (tabella delle classi, risalita della
+gerarchia dei Transform, caricamento dei file) vive solo qui.
 """
 import glob
 import os
@@ -10,43 +10,12 @@ import struct
 import UnityPy
 from UnityPy.helpers.TypeTreeGenerator import TypeTreeGenerator
 
+from .maths import qmul, quat, rotate
+
 UNITY_VERSION = "2022.3.62f2"
 ASSEMBLY = "BigAmbitions"
 SCRIPT_REF_OFFSET = 20   # offset del PPtr<MonoScript> nei dati grezzi di un MonoBehaviour
 GO_REF_OFFSET = 4        # offset del PPtr<GameObject>
-
-
-# ---------- matematica dei quaternioni ----------
-def qmul(a, b):
-    ax, ay, az, aw = a
-    bx, by, bz, bw = b
-    return (aw * bx + ax * bw + ay * bz - az * by, aw * by - ax * bz + ay * bw + az * bx,
-            aw * bz + ax * by - ay * bx + az * bw, aw * bw - ax * bx - ay * by - az * bz)
-
-
-def rotate(q, v):
-    x, y, z, w = q
-    vx, vy, vz = v
-    tx, ty, tz = 2 * (y * vz - z * vy), 2 * (z * vx - x * vz), 2 * (x * vy - y * vx)
-    return (vx + w * tx + y * tz - z * ty, vy + w * ty + z * tx - x * tz, vz + w * tz + x * ty - y * tx)
-
-
-def quat(d):
-    return (d['x'], d['y'], d['z'], d['w'])
-
-
-def convex_hull(points):
-    pts = sorted(set(points))
-    if len(pts) < 3:
-        return pts
-    cross = lambda o, a, b: (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0])
-    lower, upper = [], []
-    for seq, out in ((pts, lower), (reversed(pts), upper)):
-        for p in seq:
-            while len(out) >= 2 and cross(out[-2], out[-1], p) <= 0:
-                out.pop()
-            out.append(p)
-    return lower[:-1] + upper[:-1]
 
 
 # ---------- il gioco ----------
@@ -63,9 +32,12 @@ class Game:
     def path(self, *parts):
         return os.path.join(self.dir, *parts)
 
+    def streaming(self, *parts):
+        return self.path('StreamingAssets', *parts)
+
     def find(self, pattern):
         """File dentro StreamingAssets (ricerca ricorsiva); primo risultato in ordine alfabetico."""
-        hits = sorted(glob.glob(self.path('StreamingAssets', '**', pattern), recursive=True))
+        hits = sorted(glob.glob(self.streaming('**', pattern), recursive=True))
         if not hits:
             raise FileNotFoundError(pattern)
         return hits[0]
@@ -144,24 +116,50 @@ class Scene:
             if self.objs[c['component']['m_PathID']].type.name in ('Transform', 'RectTransform'):
                 return c['component']['m_PathID']
 
-    def to_world(self, transform_pid, point=(0.0, 0.0, 0.0)):
-        """Punto locale -> coordinate di mondo (x = est, z = nord), risalendo i Transform."""
-        p, cur = point, transform_pid
+    def ancestors(self, transform_pid):
+        """(Transform, rotazione locale) dal dato fino alla radice della gerarchia."""
+        cur = transform_pid
         while cur:
             t = self.tree(cur)
-            s, l = t['m_LocalScale'], t['m_LocalPosition']
-            p = rotate(quat(t['m_LocalRotation']), (p[0] * s['x'], p[1] * s['y'], p[2] * s['z']))
-            p = (p[0] + l['x'], p[1] + l['y'], p[2] + l['z'])
+            yield t, quat(t['m_LocalRotation'])
             cur = t['m_Father']['m_PathID']
+
+    def to_world(self, transform_pid, point=(0.0, 0.0, 0.0)):
+        """Punto locale -> coordinate di mondo (x = est, z = nord), risalendo i Transform."""
+        p = point
+        for t, rotation in self.ancestors(transform_pid):
+            s, l = t['m_LocalScale'], t['m_LocalPosition']
+            p = rotate(rotation, (p[0] * s['x'], p[1] * s['y'], p[2] * s['z']))
+            p = (p[0] + l['x'], p[1] + l['y'], p[2] + l['z'])
         return p
 
     def rotation(self, transform_pid):
-        q, cur = (0, 0, 0, 1), transform_pid
-        while cur:
-            t = self.tree(cur)
-            q = qmul(quat(t['m_LocalRotation']), q)
-            cur = t['m_Father']['m_PathID']
+        q = (0, 0, 0, 1)
+        for _, rotation in self.ancestors(transform_pid):
+            q = qmul(rotation, q)
         return q
+
+    def world_position(self, go_tree):
+        """Posizione nel mondo di un GameObject."""
+        return self.to_world(self.transform_of(go_tree))
+
+    def game_object_of(self, raw):
+        """GameObject a cui appartiene un MonoBehaviour, dai suoi dati grezzi."""
+        return self.tree(struct.unpack_from('<q', raw, GO_REF_OFFSET)[0])
+
+    def component(self, go_tree, type_name):
+        """Albero del primo componente di quel tipo di un GameObject, o None."""
+        for c in go_tree['m_Component']:
+            o = self.objs[c['component']['m_PathID']]
+            if o.type.name == type_name:
+                return o.read_typetree()
+
+    def mesh_renderers(self):
+        """(oggetto, albero del renderer, GameObject) di ogni MeshRenderer della scena."""
+        for o in self.env.objects:
+            if o.type.name == 'MeshRenderer':
+                r = o.read_typetree()
+                yield o, r, self.tree(r['m_GameObject']['m_PathID'])
 
     def monobehaviours(self):
         for o in self.env.objects:

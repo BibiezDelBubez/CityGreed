@@ -3,7 +3,7 @@ const MAX_HITS = 8;
 function searchHits(words) {
   const num = words.find(w => /^\d+$/.test(w)), hits = [];
   for (const b of D.buildings) {
-    const i = info(b), text = norm([addrName(b), i.r && i.r.BusinessName, nm(b.bt), i.type && nm(i.type)].filter(Boolean).join(' '));
+    const i = info(b), text = norm([addrName(b), businessName(i), nm(b.bt), i.type && nm(i.type)].filter(Boolean).join(' '));
     if (words.every(w => text.includes(w))) hits.push([num && String(b.n) === num ? 0 : 1, b]);
   }
   return hits.sort((a, b) => a[0] - b[0] || addrName(a[1]).localeCompare(addrName(b[1]), 'en', {numeric: true})).map(h => h[1]);
@@ -22,8 +22,8 @@ function search() {
   box.textContent = '';
   if (!hits.length) box.appendChild(resultItem('Nessun indirizzo trovato'));
   for (const b of hits.slice(0, MAX_HITS)) {
-    const i = info(b), biz = i.type ? ' · ' + esc(nm(i.type)) + (i.r.BusinessName ? ' “' + esc(i.r.BusinessName) + '”' : '') : '';
-    const li = resultItem(`<b>${esc(addrName(b))}</b><small>${esc(nm(b.nb))} · ${esc(nm(b.bt))}${biz}</small>`, () => { box.hidden = true; showBuilding(b); }, b);
+    const i = info(b), biz = i.type ? ' · ' + esc(nm(i.type)) + quotedName(i) : '';
+    const li = resultItem(`<b>${esc(addrName(b))}</b><small>${buildingKind(b)}${biz}</small>`, () => { box.hidden = true; showBuilding(b); }, b);
     if (!b.c) li.className = 'nopos';
     box.appendChild(li);
   }

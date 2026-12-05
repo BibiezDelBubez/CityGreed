@@ -2,10 +2,11 @@
 """CityGreed: dal gioco alla mappa, con un solo comando.
 
   python build.py extract "C:/.../Big Ambitions/Big Ambitions_Data"   # gioco -> data/city.json
-  python build.py html                                                # data/city.json + web/ -> mappa_rivali.html
+  python build.py html                                                # data/city.json + web/ -> mappa_rivali.html e rifornimenti.html
   python build.py all "C:/.../Big Ambitions_Data"                     # entrambi
+  python build.py check                                               # cerca codice ripetuto (principio DRY)
 
-`html` non richiede il gioco: usa i dati gia' estratti e salvati in data/city.json.
+`html` non richiede il gioco: usa i dati gia' estratti e salvati in data/city.json, e alla fine esegue `check`.
 """
 import argparse
 import json
@@ -28,17 +29,24 @@ def extract(game_dir):
           f"{len(city['labels'])} etichette di strade -> {os.path.relpath(CITY, ROOT)}")
 
 
-def html(out):
-    from citygreed.page import build_page
-    build_page(ROOT, CITY, out)
-    print('->', out)
+def html(out_dir):
+    from citygreed.page import PAGES, build_page
+    os.makedirs(out_dir, exist_ok=True)
+    for key in PAGES:
+        print('->', build_page(ROOT, CITY, out_dir, key))
+
+
+def check():
+    sys.path.insert(0, os.path.join(ROOT, 'tools'))
+    import dry_check
+    return dry_check.main()
 
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument('step', choices=['extract', 'html', 'all'])
+    ap.add_argument('step', choices=['extract', 'html', 'all', 'check'])
     ap.add_argument('game_dir', nargs='?', help='cartella "Big Ambitions_Data" del gioco')
-    ap.add_argument('-o', '--output', default=os.path.join(ROOT, 'mappa_rivali.html'))
+    ap.add_argument('-o', '--output', default=ROOT, help='cartella dove scrivere le pagine HTML (predefinita: questa)')
     a = ap.parse_args()
     if a.step in ('extract', 'all'):
         if not a.game_dir:
@@ -46,6 +54,8 @@ def main():
         extract(a.game_dir)
     if a.step in ('html', 'all'):
         html(a.output)
+    if a.step in ('html', 'all', 'check'):
+        sys.exit(check())
 
 
 if __name__ == '__main__':

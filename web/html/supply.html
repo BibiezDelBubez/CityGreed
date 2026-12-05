@@ -1,0 +1,14 @@
+<section id="supply">
+  <h1><svg class="ic" data-ic="store"></svg>Rifornimenti</h1>
+  <div class="bar">
+    <label>Storico usato<select id="supDays"><option value="7">7 giorni</option><option value="14" selected>14 giorni</option></select></label>
+    <label>Base dell'ordine<select id="supBase"><option value="robust" selected>Stima robusta</option><option value="raw">Somma ultimi 7 giorni</option></select></label>
+    <label>Margine di sicurezza (%)<input id="supMargin" type="number" min="0" max="100" step="1" value="10"></label>
+    <div class="field"><span>Tipo di negozio</span><details class="dropdown" id="ddSupplyBz"></details></div>
+    <label>Cerca prodotto<input id="supQ" type="search" placeholder="es. soda" autocomplete="off"></label>
+    <label class="check"><input id="supStock" type="checkbox" checked>Sottrai le scorte</label>
+    <label class="check"><input id="supServices" type="checkbox">Includi ingressi, biglietti e tariffe</label>
+    <span class="btns"><button id="supCopy" class="secondary outline">Copia per Excel</button><button id="supCsv" class="secondary outline">Scarica CSV</button></span>
+  </div>
+  <div id="supplyBody"></div>
+</section>

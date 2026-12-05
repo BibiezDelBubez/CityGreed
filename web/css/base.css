@@ -1,0 +1,14 @@
+/* Pagina: struttura, titoli, testo e segnalazioni */
+:root{--pico-font-size:13px;--pico-spacing:.55rem;--pico-form-element-spacing-vertical:.35rem;--pico-form-element-spacing-horizontal:.65rem;--panel:#181c25;--line:#2c3341;--mut:#98a3b5}
+html,body{height:100%}
+body{margin:0;height:100vh;display:flex;overflow:hidden}
+aside{width:290px;flex:none;background:var(--panel);overflow:auto;padding:12px}
+aside.l{border-right:1px solid var(--line)}
+aside.r{width:390px;border-left:1px solid var(--line)}
+body>main{flex:1;position:relative;min-width:0;background:#3d8391;padding:0;margin:0;width:auto}
+h1{font-size:1.25rem;margin:0 0 .7rem;display:flex;align-items:center;gap:.5rem}
+h2{font-size:.82rem;text-transform:uppercase;letter-spacing:.06em;color:var(--mut);margin:1.1rem 0 .35rem;display:flex;align-items:center;gap:.4rem}
+.ic{width:1.15em;height:1.15em;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.err{color:#ff8d8d}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px}
+.note{color:var(--mut);font-size:.88rem;margin:.4rem 0}

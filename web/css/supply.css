@@ -1,0 +1,20 @@
+/* Scheda Rifornimenti */
+#supply{flex:1;min-width:0;overflow:auto;padding:16px 22px}
+#supply .bar{display:flex;flex-wrap:wrap;gap:.7rem 1rem;align-items:end;margin-bottom:.6rem}
+#supply .bar>label,#supply .bar>.field{margin:0;font-size:.85rem;color:var(--mut);display:flex;flex-direction:column}
+#supply .bar select,#supply .bar input:not([type=checkbox]){margin:.2rem 0 0;width:11rem}
+#supply .bar input[type=number]{width:7rem}
+#supply .bar details.dropdown{margin:.2rem 0 0;width:13rem}
+#supply .bar>label.check{flex-direction:row;align-items:center;gap:.4rem;padding-bottom:.5rem}
+#supply .bar>label.check input{margin:0}
+#supply .btns{display:flex;gap:.5rem}
+#supply .btns button{width:auto;margin:0}
+#supply h2{margin-top:1.4rem}
+td.short{color:#ffb4a8}
+.cv{padding:1px 7px;border-radius:9px;font-size:.85rem}
+.cv.ok{background:#1f4b2e;color:#9be7ae}
+.cv.mid{background:#5a4a14;color:#ffd97a}
+.cv.high{background:#5b2323;color:#ffb4a8}
+.warn{color:#ffd97a}
+details.how{margin-top:1.4rem;max-width:62rem}
+details.how p{margin:.4rem 0}

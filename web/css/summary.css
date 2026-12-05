@@ -1,0 +1,5 @@
+/* Colonna di destra: tabelle di confronto */
+#sum table{font-size:.92rem;margin:0}
+#sum td,#sum th{padding:3px 4px;text-align:right;background:transparent}
+#sum td:first-child,#sum th:first-child{text-align:left}
+.over2{color:#ffb4a8;font-weight:600}

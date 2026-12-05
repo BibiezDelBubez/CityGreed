@@ -1,13 +1,16 @@
 # CityGreed
 
-Mappa dei rivali per **Big Ambitions**: legge un salvataggio `.hsg` e mostra su una pianta della città che cosa possiedono, affittano e gestiscono i quattro rivali principali (Huang Guo, Ingrid Schneider, Jessica Johnson, Thierry Laurent Moreau).
+Due strumenti per **Big Ambitions** in un solo file, che leggono un salvataggio `.hsg`:
+
+- **Mappa**: mostra su una pianta della città che cosa possiedono, affittano e gestiscono i quattro rivali principali (Huang Guo, Ingrid Schneider, Jessica Johnson, Thierry Laurent Moreau).
+- **Rifornimenti**: quanto consumano in una settimana i tuoi negozi, prodotto per prodotto, per calcolare l'ordine totale.
 
 Progetto amatoriale, non ufficiale e non affiliato a Hovgaard Games.
 
 ## Uso
 
-1. Apri `mappa_rivali.html` nel browser. È un unico file: non serve installare nulla né essere online.
-2. Trascina nella pagina un salvataggio `.hsg`. Il file viene solo letto, resta sul tuo computer.
+1. Apri nel browser `mappa_rivali.html` (la mappa) o `rifornimenti.html` (i consumi dei negozi). Sono due file indipendenti: non serve installare nulla né essere online. In alto a sinistra un pulsante porta all'altra pagina.
+2. Trascina nella pagina un salvataggio `.hsg`. Il file viene solo letto, resta sul tuo computer. Passando all'altra pagina va trascinato di nuovo.
 3. Dopo aver salvato in gioco, trascinalo di nuovo.
 
 Su Windows i salvataggi si trovano qui:
@@ -26,6 +29,20 @@ Su Windows i salvataggi si trovano qui:
 - Zone dei quartieri colorate, con colori modificabili (anche quelli dei rivali).
 - Scheda di ogni indirizzo: proprietario, affittuario, attività, metratura del locale e sigla come nel gioco (es. `75 m² (A3)`), traffico, se è disponibile in affitto.
 - Tabelle di confronto tra i rivali, con il numero di tue attività in ciascun quartiere.
+
+### Pagina Rifornimenti
+
+- Per ogni prodotto: negozi che lo vendono, unità vendute negli ultimi 7 giorni completi, stima per la settimana prossima, tendenza, variabilità, fabbisogno con il margine di sicurezza (predefinito 10%), scorte di oggi e quantità da ordinare.
+- Le scorte sono quelle dentro tutti i tuoi edifici con attività (scaffali, magazzini, sedi, fabbrica). Da ordinare = fabbisogno meno le scorte che resteranno alla prossima consegna delle importazioni (scorte di oggi meno il consumo dei giorni che mancano). La spunta «Sottrai le scorte» le esclude.
+- «Da importare» elenca solo i prodotti con un ordine di importazione attivo; gli altri (li fabbrichi tu o li compri all'ingrosso) stanno in «Senza importazione attiva» e non entrano nel totale.
+- Clic su un prodotto: ripartizione per tipo di attività. Tabella separata per negozio.
+- Filtri per tipo di negozio e per nome, finestra di storico a 7 o 14 giorni, base dell'ordine (stima robusta oppure somma esatta degli ultimi 7 giorni).
+- Ingressi, biglietti e tariffe sono servizi e di norma non compaiono (si possono includere). Sedi, magazzini e fabbrica non vendono al pubblico e non compaiono.
+- Esporta in CSV (separatore `;`, apre bene in Excel italiano) o copia negli appunti.
+
+Come si calcola la stima: vendite giornaliere di ogni negozio e prodotto, divise per il peso del giorno del ciclo (i fine settimana vendono di più), estremi riportati al limite con il filtro di Hampel, media pesata sulla recenza (emivita 7 giorni), più metà della tendenza (pendenza di Theil-Sen) proiettata a metà della settimana prossima, per 7. Il dettaglio è nella pagina, alla voce «Come è calcolato».
+
+Quanto è affidabile: simulando di essere una settimana prima su due salvataggi di aziende diverse, l'errore per prodotto (pesato sulle quantità) è stato dell'8–13% e la stima restava il 6–9% sotto il reale, perché la catena stava crescendo. Per questo il margine predefinito è 10%. La prova ha un solo punto di partenza per salvataggio e va letta come un'indicazione.
 
 ## Legenda
 
@@ -48,6 +65,10 @@ Le tabelle contano sempre tutto, anche con i filtri attivi.
 - Il conteggio "Tue attività" esclude sedi, magazzini e fabbriche (deduzione, non una regola confermata). La soglia di 2 attività viene dalla community.
 - La visualizzazione degli immobili di tua proprietà non è stata verificata con un salvataggio che ne contenga.
 - Provato con salvataggi delle build 3674 e 3682, in Chrome. Altri browser non sono stati provati.
+- Rifornimenti: le vendite sono un minimo della domanda. Se uno scaffale si svuota a metà giornata, il consumo vero è più alto e la pagina non può saperlo.
+- Rifornimenti: il gioco conserva circa 16 giorni di storico per negozio. I negozi aperti da meno giorni hanno stime basate su quelli che hanno. Con meno di 7 giorni la pagina avvisa.
+- Rifornimenti: i servizi sono riconosciuti dal nome del prodotto (`fee`, `covercharge`, `ticket`), non da un campo del gioco, che non ho trovato.
+- Rifornimenti: la quantità è in unità, non in scatole. Con il filtro per tipo di negozio le scorte dei magazzini non sono contate (non si possono attribuire a un tipo). Fabbriche e materie prime non sono considerate.
 
 ## Struttura del progetto
 
@@ -55,18 +76,43 @@ Ogni informazione e ogni passaggio vivono in un solo posto.
 
 | Percorso | Cosa contiene |
 |---|---|
-| `mappa_rivali.html` | l'applicazione pronta all'uso (generata: non si modifica a mano) |
-| `build.py` | l'unico punto di ingresso: `extract`, `html`, `all` |
-| `citygreed/unity.py` | lettura dei file Unity: classi, trasformazioni 3D, riferimenti tra file |
-| `citygreed/extract.py` | che cosa si legge dal gioco (edifici, porte, geometrie, etichette, quartieri) |
-| `citygreed/layout.py` | dai dati grezzi alla mappa: sagome, sfondo, strade, nomi delle strade |
-| `citygreed/page.py` | compone l'HTML unendo pagina, stile, script e dati |
+| `mappa_rivali.html`, `rifornimenti.html` | le due pagine pronte all'uso (generate: non si modificano a mano) |
+| `build.py` | l'unico punto di ingresso: `extract`, `html`, `all`, `check` |
+| `citygreed/maths.py`, `citygreed/unity.py` | matematica (quaternioni, guscio convesso) e lettura dei file Unity: classi, trasformazioni 3D, riferimenti |
+| `citygreed/scan_tables.py`, `scan_buildings.py`, `scan_geometry.py`, `scan_city.py` | che cosa si legge dal gioco: tabelle e nomi; porte, componenti e ville; geometrie; nomi delle strade e quartieri |
+| `citygreed/extract.py` | `GameData`: riunisce tutto quello che serve al disegno |
+| `citygreed/shapes.py`, `background.py`, `labels.py`, `layout.py` | dai dati grezzi alla mappa: sagome, sfondo e strade, nomi delle strade, assemblaggio finale |
+| `citygreed/page.py` | compone le pagine HTML: `PAGES` elenca, per ognuna, parti HTML, stili, script e dati |
 | `data/city.json` | dati della mappa estratti dal gioco (build 3682) |
-| `web/index.html`, `web/style.css` | struttura e stile della pagina |
-| `web/js/` | `core` (dati e costanti), `save` (lettore del salvataggio), `model` (chi possiede cosa, filtri), `map` (disegno), `panels` (schede, menu, tabelle), `search`, `main` |
+| `web/index.html` | lo scheletro comune alle due pagine, con i segnaposto che `build.py html` riempie |
+| `web/html/` | le parti specifiche di ogni pagina: `map_tools`, `map`, `supply` |
+| `web/css/` | lo stile, un file per area: `base`, `menus`, `sidebar` (comuni); `map_tools`, `map`, `summary` (Mappa); `datatable`, `supply` (Rifornimenti) |
+| `web/js/` | il codice, un file per responsabilità (elenco sotto) |
 | `web/vendor/` | Pico CSS e icone |
 | `tools/mkicons.py` | rigenera le icone dalla libreria Lucide |
+| `tools/dry_check.py` | cerca codice ripetuto: righe uguali, stringhe e regex ripetute, nomi definiti due volte |
+| `CLAUDE.md` | regole di lavoro (DRY, un file per responsabilità) per chi modifica il codice |
 | `THIRD_PARTY_LICENSES.txt` | licenze delle librerie incluse |
+
+### I file di `web/js/`
+
+Ogni pagina include solo i file che le servono (`PAGES` in `citygreed/page.py`, che ne fissa anche l'ordine di esecuzione). Comuni alle due: `core`, `names`, `icons`, `config`, `odin`, `save`, `model`, `menus`, `fileinput`.
+
+| File | Responsabilità |
+|---|---|
+| `core`, `names`, `icons`, `format` | strumenti per la pagina; nomi, indirizzi e «che cos'è un negozio»; icone; formato dei numeri |
+| `config`, `map_config` | rivali, ruoli, proprietari: solo configurazione; colori e aree della mappa (solo Mappa) |
+| `stats` | statistica pura, senza DOM |
+| `odin`, `save` | formato binario del salvataggio; dal salvataggio allo stato dell'applicazione |
+| `model`, `display` | chi possiede cosa; scelte di visualizzazione (chi, cosa, filtri, colori) |
+| `place` | la posizione di un edificio descritta a parole |
+| `canvas`, `basemap`, `buildings` | la mappa: coordinate, zoom e spostamento; sfondo, strade, quartieri; edifici e segnaposto |
+| `menus`, `controls` | menu a scelta multipla (comune); controlli della mappa |
+| `info`, `summary`, `search` | scheda e tooltip dell'edificio; tabelle di confronto; ricerca |
+| `supply_sources`, `supply_calc` | Rifornimenti: cosa si legge dal salvataggio; calcolo di consumi e ordini |
+| `datatable`, `supply_columns`, `supply_help`, `supply_view`, `supply_export` | tabella generica; colonne; spiegazione; pagina; esportazione |
+| `fileinput` | lettura del file trascinato (comune) |
+| `main_map`, `main_supply` | avvio di ciascuna pagina |
 
 ### Ricomporre la pagina
 
@@ -76,7 +122,7 @@ Con Python 3.10 o successivo, senza altre dipendenze:
 python build.py html
 ```
 
-Unisce `web/` e `data/city.json` e riscrive `mappa_rivali.html`.
+Unisce `web/` e `data/city.json` e riscrive `mappa_rivali.html` e `rifornimenti.html` (con `-o CARTELLA` li scrive altrove). La pagina Rifornimenti riceve solo nomi, strade e indirizzi degli edifici, non le forme. Alla fine esegue il controllo anti-ripetizioni (`python build.py check`, solo libreria standard).
 
 ### Rigenerare i dati dal gioco
 
@@ -88,6 +134,14 @@ python build.py all "C:\Program Files (x86)\Steam\steamapps\common\Big Ambitions
 ```
 
 (adatta il percorso alla tua installazione). `extract` legge i file del gioco e riscrive `data/city.json`; `html` rifà la pagina. L'estrazione richiede alcuni minuti e parecchia memoria. Il percorso funziona con la build 3682; con altre build la struttura dei file del gioco potrebbe essere diversa.
+
+## Strumenti simili
+
+Esistono altri strumenti che leggono i salvataggi. Questo non li sostituisce: fa una cosa sola, in un file solo.
+
+- [Big Copilot](https://github.com/PeterHartwieg/big-copilot) (MIT): cruscotto completo su utili, scorte, catene di fornitura e domanda di mercato; ordini settimanali per magazzino.
+- [big-ambitions-tool](https://github.com/maxencelanda/big-ambitions-tool): esporta il salvataggio in JSON, SQLite e CSV.
+- [Inventory Calculator di bigambitionsdb.com](https://bigambitionsdb.com/en/inventory-builder.html): calcola scatole e costo a partire dalle vendite dei 7 giorni inserite a mano.
 
 ## Crediti
 

@@ -1,8 +1,34 @@
-"""Compone l'unico file HTML: pagina, stile, script e dati incorporati."""
+"""Compone le pagine HTML: ognuna e' un solo file, con stile, script e dati incorporati (si apre anche offline)."""
+import json
 import os
 import re
 
-SCRIPT_ORDER = ('core', 'save', 'model', 'map', 'panels', 'search', 'main')   # l'ordine di esecuzione
+# Gli elementi che le due pagine condividono sono elencati una volta sola (_SHARED_*); ogni pagina aggiunge i suoi.
+# L'ordine di esecuzione conta: chi viene dopo puo' usare quello che viene prima (le funzioni, a pagina caricata, si vedono tutte).
+_SHARED_HEAD = ('core', 'names', 'icons', 'config', 'odin', 'save', 'model', 'menus')
+_SHARED_TAIL = ('fileinput',)
+_SHARED_STYLE = ('base', 'menus', 'sidebar')
+
+
+def _supply_data(city):
+    """Rifornimenti non disegna nulla: gli bastano nomi, strade e l'indirizzo di ogni edificio."""
+    return {'names': city['names'], 'streets': city['streets'], 'buildings': [{'s': b['s'], 'n': b['n']} for b in city['buildings']]}
+
+
+PAGES = {
+    'map': {
+        'file': 'mappa_rivali.html', 'label': 'Mappa', 'tools': 'map_tools', 'content': 'map',
+        'scripts': _SHARED_HEAD + ('map_config', 'display', 'place', 'canvas', 'basemap', 'buildings', 'info', 'controls', 'summary', 'search')
+                   + _SHARED_TAIL + ('main_map',),
+        'styles': _SHARED_STYLE + ('map_tools', 'map', 'summary'),
+        'data': lambda city: city},
+    'supply': {
+        'file': 'rifornimenti.html', 'label': 'Rifornimenti', 'tools': None, 'content': 'supply',
+        'scripts': _SHARED_HEAD + ('format', 'stats', 'supply_sources', 'supply_calc', 'datatable', 'supply_columns', 'supply_help',
+                                   'supply_view', 'supply_export') + _SHARED_TAIL + ('main_supply',),
+        'styles': _SHARED_STYLE + ('datatable', 'supply'),
+        'data': _supply_data},
+}
 
 
 def _read(*parts):
@@ -10,16 +36,35 @@ def _read(*parts):
         return f.read()
 
 
-def build_page(root, city_json, out):
-    web = os.path.join(root, 'web')
+def _join(folder, sub, names, ext):
+    return '\n'.join(_read(folder, sub, name + ext) for name in names)
+
+
+def _nav(current):
+    """I collegamenti tra le pagine, dalla stessa tabella PAGES."""
+    links = ''.join(f'<a role="button" href="{p["file"]}"' + (' aria-current="page"' if key == current else ' class="secondary"') + f'>{p["label"]}</a>'
+                    for key, p in PAGES.items())
+    return f'  <nav id="tabs" role="group">{links}</nav>'
+
+
+def build_page(root, city_json, out_dir, key):
+    """Scrive la pagina `key` in out_dir e ne restituisce il percorso."""
+    web, page = os.path.join(root, 'web'), PAGES[key]
     safe = lambda s: s.replace('</', '<\\/')       # un dato non deve poter chiudere il tag <script>
+    data = json.dumps(page['data'](json.loads(_read(city_json))), separators=(',', ':'), ensure_ascii=False)
     parts = {
+        'TITLE': page['label'],
+        'NAV': _nav(key),
+        'TOOLS': _read(web, 'html', page['tools'] + '.html') if page['tools'] else '',
+        'CONTENT': _read(web, 'html', page['content'] + '.html'),
         'PICO': _read(web, 'vendor', 'pico.min.css'),
-        'STYLE': _read(web, 'style.css'),
+        'STYLE': _join(web, 'css', page['styles'], '.css'),
         'ICONS': safe(_read(web, 'vendor', 'icons.json')),
-        'DATA': safe(_read(city_json)),
-        'SCRIPT': '\n'.join(_read(web, 'js', name + '.js') for name in SCRIPT_ORDER),
+        'DATA': safe(data),
+        'SCRIPT': _join(web, 'js', page['scripts'], '.js'),
     }
-    page = re.sub(r'%%([A-Z]+)%%', lambda m: parts[m.group(1)], _read(web, 'index.html'))
-    with open(out, 'w', encoding='utf-8') as f:
-        f.write(page)
+    html = re.sub(r'%%([A-Z]+)%%', lambda m: parts[m.group(1)], _read(web, 'index.html'))
+    path = os.path.join(out_dir, page['file'])
+    with open(path, 'w', encoding='utf-8') as f:
+        f.write(html)
+    return path

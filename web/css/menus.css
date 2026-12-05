@@ -1,0 +1,11 @@
+/* Menu a scelta multipla, selettori di colore, campioni */
+details.dropdown{margin-bottom:.4rem}
+details.dropdown>summary{margin-bottom:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+details.dropdown>summary+ul{max-height:320px;overflow:auto;z-index:20}
+details.dropdown>summary+ul li{display:flex;align-items:center;gap:.4rem}
+details.dropdown>summary+ul li>label{flex:1;display:flex;align-items:center;gap:.45rem;width:auto;margin:0;padding-block:.2rem}
+details.dropdown>summary+ul li>label input{margin:0;flex:none}
+li.tools{justify-content:flex-start;border-bottom:1px solid var(--line);padding-block:.3rem}
+li.tools button{width:auto;margin:0;padding:.1rem .6rem;font-size:.85rem}
+input[type=color]{width:28px;height:22px;padding:0;margin:0;border:0;background:none;flex:none;cursor:pointer}
+input[type=color]::-webkit-color-swatch-wrapper{padding:0}
