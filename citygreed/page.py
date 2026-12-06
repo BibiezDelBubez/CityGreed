@@ -3,9 +3,9 @@ import json
 import os
 import re
 
-# Gli elementi che le due pagine condividono sono elencati una volta sola (_SHARED_*); ogni pagina aggiunge i suoi.
+# Gli elementi che le pagine condividono sono elencati una volta sola (_SHARED_*); ogni pagina aggiunge i suoi.
 # L'ordine di esecuzione conta: chi viene dopo puo' usare quello che viene prima (le funzioni, a pagina caricata, si vedono tutte).
-_SHARED_HEAD = ('core', 'names', 'icons', 'config', 'odin', 'save', 'model', 'menus')
+_SHARED_HEAD = ('core', 'names', 'icons', 'biz_icons', 'config', 'odin', 'save', 'model', 'menus')
 _SHARED_TAIL = ('fileinput',)
 _SHARED_STYLE = ('base', 'menus', 'sidebar')
 
@@ -20,19 +20,29 @@ def _supply_data(city, root):
             'boxes': json.loads(_read(root, 'data', 'box_sizes.json'))}
 
 
+def _blackjack_data(city, root):
+    """Blackjack non usa la citta': gli bastano le regole del gioco."""
+    return {'rules': json.loads(_read(root, 'data', 'blackjack_rules.json'))}
+
+
 PAGES = {
     'map': {
-        'file': 'mappa_rivali.html', 'label': 'Mappa', 'tools': 'map_tools', 'content': 'map',
+        'file': 'mappa_rivali.html', 'label': 'Mappa', 'drop': True, 'tools': 'map_tools', 'content': 'map',
         'scripts': _SHARED_HEAD + ('map_config', 'display', 'place', 'canvas', 'basemap', 'buildings', 'info', 'controls', 'summary', 'search')
                    + _SHARED_TAIL + ('main_map',),
         'styles': _SHARED_STYLE + ('map_tools', 'map', 'summary'),
         'data': _map_data},
     'supply': {
-        'file': 'rifornimenti.html', 'label': 'Rifornimenti', 'tools': None, 'content': 'supply',
+        'file': 'rifornimenti.html', 'label': 'Rifornimenti', 'drop': True, 'tools': None, 'content': 'supply',
         'scripts': _SHARED_HEAD + ('format', 'stats', 'supply_sources', 'supply_calc', 'datatable', 'supply_columns', 'supply_help',
                                    'supply_view', 'supply_export') + _SHARED_TAIL + ('main_supply',),
-        'styles': _SHARED_STYLE + ('datatable', 'supply'),
+        'styles': _SHARED_STYLE + ('bar', 'datatable', 'supply'),
         'data': _supply_data},
+    'blackjack': {
+        'file': 'blackjack.html', 'label': 'Blackjack', 'drop': False, 'tools': None, 'content': 'blackjack',
+        'scripts': ('core', 'icons', 'format', 'blackjack_math', 'blackjack_help', 'datatable', 'blackjack_view', 'main_blackjack'),
+        'styles': ('base', 'sidebar', 'bar', 'datatable', 'blackjack'),
+        'data': _blackjack_data},
 }
 
 
@@ -59,6 +69,7 @@ def build_page(root, city_json, out_dir, key):
     data = json.dumps(page['data'](json.loads(_read(city_json)), root), separators=(',', ':'), ensure_ascii=False)
     parts = {
         'TITLE': page['label'],
+        'DROP': _read(web, 'html', 'drop.html') if page['drop'] else '',
         'NAV': _nav(key),
         'TOOLS': _read(web, 'html', page['tools'] + '.html') if page['tools'] else '',
         'CONTENT': _read(web, 'html', page['content'] + '.html'),

@@ -1,0 +1,6 @@
+/* Barra dei controlli in cima a una scheda (Rifornimenti, Blackjack) */
+.bar{display:flex;flex-wrap:wrap;gap:.7rem 1rem;align-items:end;margin-bottom:.6rem}
+.bar>label,.bar>.field{margin:0;font-size:.85rem;color:var(--mut);display:flex;flex-direction:column}
+.bar select,.bar input:not([type=checkbox]){margin:.2rem 0 0;width:11rem}
+.bar input[type=number]{width:7rem}
+.bar button{width:auto;margin:0}

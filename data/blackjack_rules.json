@@ -1,0 +1,19 @@
+{
+  "_nota": "Regole del blackjack di Big Ambitions. 'letto' = ricavato dal codice del gioco (BigAmbitions.dll, classi BlackjackUI e BlackjackDialog, build 3682); le carte (un solo mazzo da 52) sono lette dalla lista cardsDeck di BlackjackUI nel file level4.",
+  "cards": {"1": 4, "2": 4, "3": 4, "4": 4, "5": 4, "6": 4, "7": 4, "8": 4, "9": 4, "10": 16},
+  "dealerStandsOn": 17,
+  "winPays": 1,
+  "blackjackPays": 1.5,
+  "surrenderReturns": 0.5,
+  "insuranceCost": 0.5,
+  "insuranceRefund": 1,
+  "status": {
+    "cards": "letto",
+    "dealerStandsOn": "letto",
+    "winPays": "letto",
+    "blackjackPays": "letto",
+    "surrenderReturns": "letto",
+    "insuranceCost": "letto",
+    "insuranceRefund": "letto"
+  }
+}

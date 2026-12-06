@@ -1,16 +1,17 @@
 # CityGreed
 
-Due strumenti per **Big Ambitions** in un solo file, che leggono un salvataggio `.hsg`:
+Tre strumenti per **Big Ambitions**, ognuno in un solo file. I primi due leggono un salvataggio `.hsg`:
 
 - **Mappa**: mostra su una pianta della città che cosa possiedono, affittano e gestiscono i quattro rivali principali (Huang Guo, Ingrid Schneider, Jessica Johnson, Thierry Laurent Moreau).
 - **Rifornimenti**: quanto consumano in una settimana i tuoi negozi, prodotto per prodotto, per calcolare l'ordine totale.
+- **Blackjack**: scrivi la carta scoperta del banco e le tue carte, man mano che cambiano, e ti dice la mossa che perde meno (non legge salvataggi).
 
 Progetto amatoriale, non ufficiale e non affiliato a Hovgaard Games.
 
 ## Uso
 
-1. Apri nel browser `mappa_rivali.html` (la mappa) o `rifornimenti.html` (i consumi dei negozi). Sono due file indipendenti: non serve installare nulla né essere online. In alto a sinistra un pulsante porta all'altra pagina.
-2. Trascina nella pagina un salvataggio `.hsg`. Il file viene solo letto, resta sul tuo computer. Passando all'altra pagina va trascinato di nuovo.
+1. Apri nel browser `mappa_rivali.html` (la mappa), `rifornimenti.html` (i consumi dei negozi) o `blackjack.html`. Sono file indipendenti: non serve installare nulla né essere online. In alto a sinistra i pulsanti portano alle altre pagine.
+2. Mappa e Rifornimenti: trascina nella pagina un salvataggio `.hsg`. Il file viene solo letto, resta sul tuo computer. Passando all'altra pagina va trascinato di nuovo. Il Blackjack non ne ha bisogno.
 3. Dopo aver salvato in gioco, trascinalo di nuovo.
 
 Su Windows i salvataggi si trovano qui:
@@ -45,6 +46,13 @@ Come si calcola la stima: vendite giornaliere di ogni negozio e prodotto, divise
 
 Quanto è affidabile: simulando di essere una settimana prima su due salvataggi di aziende diverse, l'errore per prodotto (pesato sulle quantità) è stato dell'8–13% e la stima restava il 6–9% sotto il reale, perché la catena stava crescendo. Per questo il margine predefinito è 10%. La prova ha un solo punto di partenza per salvataggio e va letta come un'indicazione.
 
+### Pagina Blackjack
+
+- Scegli la carta scoperta del banco e le tue carte (10, J, Q e K sono un solo pulsante «10»); la pagina calcola il valore atteso di ogni mossa possibile e consiglia la migliore: Carta, Stai, Arrenditi e, con un asso scoperto, Assicurazione.
+- Il calcolo è esatto: considera ogni carta che può uscire dal mazzo rimasto (le carte che inserisci sono tolte dal mazzo) e a ogni passo sceglie la mossa migliore. Verificato con una seconda implementazione indipendente (enumerazione completa) su quattro mani.
+- Le regole sono lette dal gioco (`BigAmbitions.dll`: classi `BlackjackUI` e `BlackjackDialog`; il mazzo da 52 carte dalla lista `cardsDeck` in `level4`) e stanno in `data/blackjack_rules.json`. Sono diverse da quelle dei casinò: il banco pesca la seconda carta solo dopo di te (nessun controllo del blackjack prima), si ferma su ogni 17, non ci sono raddoppio né divisione, la resa (metà puntata) c'è solo alla prima mossa e si perde comprando l'assicurazione (costa metà puntata e, se il banco fa blackjack, restituisce la puntata). Per questo la strategia base che si trova online non vale.
+- Con queste regole e il gioco ottimo il banco ha un vantaggio medio di circa 1,3% (media su tutte le mani iniziali): sul lungo periodo non si vince.
+
 ## Legenda
 
 | Segno | Significato |
@@ -69,6 +77,7 @@ Le tabelle contano sempre tutto, anche con i filtri attivi.
 - Rifornimenti: le vendite sono un minimo della domanda. Se uno scaffale si svuota a metà giornata, il consumo vero è più alto e la pagina non può saperlo.
 - Rifornimenti: il gioco conserva circa 16 giorni di storico per negozio. I negozi aperti da meno giorni hanno stime basate su quelli che hanno. Con meno di 7 giorni la pagina avvisa.
 - Rifornimenti: i servizi sono riconosciuti dal nome del prodotto (`fee`, `covercharge`, `ticket`), non da un campo del gioco, che non ho trovato.
+- Blackjack: il mazzo è un solo mazzo da 52 carte rimescolato a ogni mano, come risulta dalla lista delle carte; non ho potuto confrontarlo con una partita vera. Se il casinò di un'altra build usa regole diverse, vanno riviste in `data/blackjack_rules.json` e in `blackjack_math.js`.
 - Rifornimenti: la quantità è in unità, non in scatole. Con il filtro per tipo di negozio le scorte dei magazzini non sono contate (non si possono attribuire a un tipo). Fabbriche e materie prime non sono considerate.
 
 ## Struttura del progetto
@@ -77,7 +86,7 @@ Ogni informazione e ogni passaggio vivono in un solo posto.
 
 | Percorso | Cosa contiene |
 |---|---|
-| `mappa_rivali.html`, `rifornimenti.html` | le due pagine pronte all'uso (generate: non si modificano a mano) |
+| `mappa_rivali.html`, `rifornimenti.html`, `blackjack.html` | le tre pagine pronte all'uso (generate: non si modificano a mano) |
 | `build.py` | l'unico punto di ingresso: `extract`, `html`, `all`, `check` |
 | `citygreed/maths.py`, `citygreed/unity.py` | matematica (quaternioni, guscio convesso) e lettura dei file Unity: classi, trasformazioni 3D, riferimenti |
 | `citygreed/scan_tables.py`, `scan_buildings.py`, `scan_geometry.py`, `scan_city.py` | che cosa si legge dal gioco: tabelle e nomi; porte, componenti e ville; geometrie; nomi delle strade e quartieri |
@@ -85,10 +94,11 @@ Ogni informazione e ogni passaggio vivono in un solo posto.
 | `citygreed/shapes.py`, `background.py`, `labels.py`, `layout.py` | dai dati grezzi alla mappa: sagome, sfondo e strade, nomi delle strade, assemblaggio finale |
 | `citygreed/page.py` | compone le pagine HTML: `PAGES` elenca, per ognuna, parti HTML, stili, script e dati |
 | `data/city.json` | dati della mappa estratti dal gioco (build 3682) |
+| `data/blackjack_rules.json` | regole del blackjack del gioco (mazzo, pagamenti, 17 del banco), con l'indicazione di dove sono state lette |
 | `data/box_sizes.json` | pezzi per scatola di ogni prodotto (non sono nei file del gioco: vedi Crediti) |
-| `web/index.html` | lo scheletro comune alle due pagine, con i segnaposto che `build.py html` riempie |
-| `web/html/` | le parti specifiche di ogni pagina: `map_tools`, `map`, `supply` |
-| `web/css/` | lo stile, un file per area: `base`, `menus`, `sidebar` (comuni); `map_tools`, `map`, `summary` (Mappa); `datatable`, `supply` (Rifornimenti) |
+| `web/index.html` | lo scheletro comune alle pagine, con i segnaposto che `build.py html` riempie |
+| `web/html/` | le parti HTML: `drop` (riquadro del salvataggio, comune a Mappa e Rifornimenti), `map_tools`, `map`, `supply`, `blackjack` |
+| `web/css/` | lo stile, un file per area: `base`, `menus`, `sidebar` (comuni); `map_tools`, `map`, `summary` (Mappa); `bar` (barra dei controlli), `datatable` (tabella): Rifornimenti e Blackjack; `supply` (Rifornimenti); `blackjack` |
 | `web/js/` | il codice, un file per responsabilità (elenco sotto) |
 | `web/vendor/` | Pico CSS e icone |
 | `tools/mkicons.py` | rigenera le icone dalla libreria Lucide |
@@ -98,11 +108,11 @@ Ogni informazione e ogni passaggio vivono in un solo posto.
 
 ### I file di `web/js/`
 
-Ogni pagina include solo i file che le servono (`PAGES` in `citygreed/page.py`, che ne fissa anche l'ordine di esecuzione). Comuni alle due: `core`, `names`, `icons`, `config`, `odin`, `save`, `model`, `menus`, `fileinput`.
+Ogni pagina include solo i file che le servono (`PAGES` in `citygreed/page.py`, che ne fissa anche l'ordine di esecuzione). Comuni a Mappa e Rifornimenti: `core`, `names`, `icons`, `biz_icons`, `config`, `odin`, `save`, `model`, `menus`, `fileinput`. Il Blackjack usa solo `core`, `icons`, `format`, `datatable` e i suoi.
 
 | File | Responsabilità |
 |---|---|
-| `core`, `names`, `icons`, `format` | strumenti per la pagina; nomi, indirizzi e «che cos'è un negozio»; icone; formato dei numeri |
+| `core`, `names`, `icons`, `biz_icons`, `format` | strumenti per la pagina; nomi, indirizzi e «che cos'è un negozio»; icone; icone dei tipi di attività; formato dei numeri |
 | `config`, `map_config` | rivali, ruoli, proprietari: solo configurazione; colori e aree della mappa (solo Mappa) |
 | `stats` | statistica pura, senza DOM |
 | `odin`, `save` | formato binario del salvataggio; dal salvataggio allo stato dell'applicazione |
@@ -114,7 +124,8 @@ Ogni pagina include solo i file che le servono (`PAGES` in `citygreed/page.py`, 
 | `supply_sources`, `supply_calc` | Rifornimenti: cosa si legge dal salvataggio; calcolo di consumi e ordini |
 | `datatable`, `supply_columns`, `supply_help`, `supply_view`, `supply_export` | tabella generica; colonne; spiegazione; pagina; esportazione |
 | `fileinput` | lettura del file trascinato (comune) |
-| `main_map`, `main_supply` | avvio di ciascuna pagina |
+| `blackjack_math`, `blackjack_help`, `blackjack_view` | Blackjack: calcolo esatto senza DOM; regole usate; carte inserite e consiglio |
+| `main_map`, `main_supply`, `main_blackjack` | avvio di ciascuna pagina |
 
 ### Ricomporre la pagina
 
@@ -124,7 +135,7 @@ Con Python 3.10 o successivo, senza altre dipendenze:
 python build.py html
 ```
 
-Unisce `web/` e `data/city.json` e riscrive `mappa_rivali.html` e `rifornimenti.html` (con `-o CARTELLA` li scrive altrove). La pagina Rifornimenti riceve solo nomi, strade e indirizzi degli edifici, non le forme. Alla fine esegue il controllo anti-ripetizioni (`python build.py check`, solo libreria standard).
+Unisce `web/` e `data/` e riscrive `mappa_rivali.html`, `rifornimenti.html` e `blackjack.html` (con `-o CARTELLA` li scrive altrove). La pagina Rifornimenti riceve solo nomi, strade e indirizzi degli edifici, non le forme. Alla fine esegue il controllo anti-ripetizioni (`python build.py check`, solo libreria standard).
 
 ### Rigenerare i dati dal gioco
 
@@ -150,4 +161,4 @@ Esistono altri strumenti che leggono i salvataggi. Questo non li sostituisce: fa
 - [Pico CSS](https://picocss.com) 2.1.1, licenza MIT.
 - Icone [Lucide](https://lucide.dev) 1.84.0, licenza ISC (alcune derivate da Feather, licenza MIT).
 - I pezzi per scatola (`data/box_sizes.json`) vengono dalla tabella «Goods» di [bigambitionsdb.com](https://bigambitionsdb.com/en/goods.html), non dai file del gioco; li ho confrontati con i salvataggi (nessuna scatola sugli scaffali ne contiene più del valore in tabella e, per 64 prodotti su 65, la più piena ne contiene esattamente quel numero). `paperbag` (1000) manca in quella tabella: viene dai salvataggi.
-- Big Ambitions e i dati ricavati dai suoi file (sagome, indirizzi, nomi) appartengono a Hovgaard Games.
+- Big Ambitions e i dati ricavati dai suoi file (sagome, indirizzi, nomi, regole del blackjack) appartengono a Hovgaard Games.

@@ -27,7 +27,7 @@ Se una funzione nuova non c'entra con il nome del file, va in un altro file (o i
 
 | file (`web/js/`) | responsabilità |
 |---|---|
-| `core`, `names`, `icons`, `format` | strumenti per la pagina; nomi del gioco e «che cos'è un negozio»; icone; formato dei numeri |
+| `core`, `names`, `icons`, `biz_icons`, `format` | strumenti per la pagina; nomi del gioco e «che cos'è un negozio»; icone; icone dei tipi di attività; formato dei numeri |
 | `config`, `map_config` | rivali, ruoli, proprietari: solo configurazione; colori e aree della mappa |
 | `stats` | statistica pura, senza DOM |
 | `odin`, `save`, `fileinput` | formato binario, dal salvataggio allo stato, lettura del file |
@@ -38,9 +38,10 @@ Se una funzione nuova non c'entra con il nome del file, va in un altro file (o i
 | `info`, `summary`, `search` | scheda edificio, tabelle di confronto, ricerca |
 | `supply_sources`, `supply_calc` | Rifornimenti: lettura dei dati, calcolo |
 | `datatable`, `supply_columns`, `supply_help`, `supply_view`, `supply_export` | tabella generica, colonne, spiegazione, pagina, esportazione |
-| `main_map`, `main_supply` | avvio di ciascuna pagina |
+| `blackjack_math`, `blackjack_help`, `blackjack_view` | Blackjack: calcolo esatto senza DOM; regole usate; carte e consiglio |
+| `main_map`, `main_supply`, `main_blackjack` | avvio di ciascuna pagina |
 
-Due pagine, `mappa_rivali.html` e `rifornimenti.html`: ognuna include solo i file che le servono; il codice comune sta in file comuni, mai copiato. Cosa serve a quale pagina: `PAGES` in `citygreed/page.py`. Le parti HTML specifiche sono in `web/html/`. Cosa una pagina fa dopo aver letto un salvataggio lo aggiunge il suo `main_*` con `afterSave.push(...)`.
+Tre pagine, `mappa_rivali.html`, `rifornimenti.html` e `blackjack.html`: ognuna include solo i file che le servono; il codice comune sta in file comuni, mai copiato. Cosa serve a quale pagina: `PAGES` in `citygreed/page.py`. Le parti HTML specifiche sono in `web/html/`. Cosa una pagina fa dopo aver letto un salvataggio lo aggiunge il suo `main_*` con `afterSave.push(...)`.
 
 CSS: `web/css/`, un file per area (elenco in `PAGES`). Python: `citygreed/` ha un file per tipo di lavoro (`scan_*` leggono il gioco; `shapes`, `background`, `labels`, `layout` costruiscono la mappa).
 

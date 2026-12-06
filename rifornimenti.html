@@ -43,7 +43,14 @@ input[type=color]::-webkit-color-swatch-wrapper{padding:0}
 #drop.over{border-color:var(--pico-primary);background:#232a37}
 #info{color:var(--mut);margin-top:.4rem}
 #tabs{width:100%;margin:.7rem 0 0}
-#tabs a{flex:1}
+#tabs a{flex:1;padding-inline:.3rem;text-align:center;white-space:nowrap}
+
+/* Barra dei controlli in cima a una scheda (Rifornimenti, Blackjack) */
+.bar{display:flex;flex-wrap:wrap;gap:.7rem 1rem;align-items:end;margin-bottom:.6rem}
+.bar>label,.bar>.field{margin:0;font-size:.85rem;color:var(--mut);display:flex;flex-direction:column}
+.bar select,.bar input:not([type=checkbox]){margin:.2rem 0 0;width:11rem}
+.bar input[type=number]{width:7rem}
+.bar button{width:auto;margin:0}
 
 /* Tabella generica con totali, ordinamento e dettaglio */
 table.data{width:100%;font-size:.92rem}
@@ -58,15 +65,10 @@ table.data tfoot td{border-top:2px solid var(--line);font-weight:600}
 
 /* Scheda Rifornimenti */
 #supply{flex:1;min-width:0;overflow:auto;padding:16px 22px}
-#supply .bar{display:flex;flex-wrap:wrap;gap:.7rem 1rem;align-items:end;margin-bottom:.6rem}
-#supply .bar>label,#supply .bar>.field{margin:0;font-size:.85rem;color:var(--mut);display:flex;flex-direction:column}
-#supply .bar select,#supply .bar input:not([type=checkbox]){margin:.2rem 0 0;width:11rem}
-#supply .bar input[type=number]{width:7rem}
 #supply .bar details.dropdown{margin:.2rem 0 0;width:13rem}
 #supply .bar>label.check{flex-direction:row;align-items:center;gap:.4rem;padding-bottom:.5rem}
 #supply .bar>label.check input{margin:0}
 #supply .btns{display:flex;gap:.5rem}
-#supply .btns button{width:auto;margin:0}
 #supply h2{margin-top:1.4rem}
 td.short{color:#ffb4a8}
 .cv{padding:1px 7px;border-radius:9px;font-size:.85rem}
@@ -83,7 +85,7 @@ details.how p{margin:.4rem 0}
   <h1><svg class="ic" data-ic="map-pin"></svg>CityGreed</h1>
   <label id="drop"><svg class="ic" data-ic="upload"></svg>Trascina qui il salvataggio <b>.hsg</b><br>oppure clicca per sceglierlo<input id="file" type="file" accept=".hsg" hidden></label>
   <div id="info">Il file viene letto solo nel tuo browser e non viene modificato.</div>
-  <nav id="tabs" role="group"><a role="button" href="mappa_rivali.html" class="secondary">Mappa</a><a role="button" href="rifornimenti.html" aria-current="page">Rifornimenti</a></nav>
+  <nav id="tabs" role="group"><a role="button" href="mappa_rivali.html" class="secondary">Mappa</a><a role="button" href="rifornimenti.html" aria-current="page">Rifornimenti</a><a role="button" href="blackjack.html" class="secondary">Blackjack</a></nav>
 </aside>
 <section id="supply">
   <h1><svg class="ic" data-ic="store"></svg>Rifornimenti</h1>
@@ -133,11 +135,13 @@ const isShopType = t => !!t && !NOT_COUNTED_AS_SHOP.includes(slug(t));
 
 /* ---------- icone ---------- */
 const svgIcon = n => `<svg class="ic" viewBox="0 0 24 24">${IC.svg[n]}</svg>`;
-const bizIcon = t => IC.biz[slug(t)] || 'store';
-const bizLabel = t => `${svgIcon(bizIcon(t))} ${esc(nm(t))}`;
 function mountIcons() {   // le icone scritte nella pagina (svg con data-ic)
   $$('svg[data-ic]').forEach(s => { s.setAttribute('viewBox', '0 0 24 24'); s.innerHTML = IC.svg[s.dataset.ic]; });
 }
+
+/* ---------- icone dei tipi di attivita' ---------- */
+const bizIcon = t => IC.biz[slug(t)] || 'store';
+const bizLabel = t => `${svgIcon(bizIcon(t))} ${esc(nm(t))}`;
 
 /* ---------- i rivali, chi possiede, i ruoli: solo configurazione ---------- */
 const SPECIAL = [
@@ -318,6 +322,11 @@ function filterMenu(filter, values, mark) {
 const fmt = n => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, '.');   // sempre il punto delle migliaia
 const percent = x => x === null ? '' : Math.round(x * 100);
 const deltaText = d => { const p = percent(d); return p === '' ? '·' : p === 0 ? '0%' : (p > 0 ? '+' : '−') + Math.abs(p) + '%'; };
+const comma = n => String(n).replace('.', ',');   // virgola decimale italiana
+const signedPercent = (x, digits = 1) => {   // +12,3% / −3,0%: guadagno medio in percentuale
+  const t = (Math.abs(x) * 100).toFixed(digits);
+  return (+t === 0 ? '' : x > 0 ? '+' : '−') + comma(t) + '%';
+};
 
 /* ---------- statistica della domanda: funzioni pure, senza DOM ---------- */
 const CYCLE = 7;   // giorni del ciclo settimanale del gioco

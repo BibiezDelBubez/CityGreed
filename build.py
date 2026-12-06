@@ -2,7 +2,7 @@
 """CityGreed: dal gioco alla mappa, con un solo comando.
 
   python build.py extract "C:/.../Big Ambitions/Big Ambitions_Data"   # gioco -> data/city.json
-  python build.py html                                                # data/city.json + web/ -> mappa_rivali.html e rifornimenti.html
+  python build.py html                                                # data/city.json + web/ -> mappa_rivali.html, rifornimenti.html e blackjack.html
   python build.py all "C:/.../Big Ambitions_Data"                     # entrambi
   python build.py check                                               # cerca codice ripetuto (principio DRY)
 
