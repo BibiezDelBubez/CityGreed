@@ -26,7 +26,7 @@ def _supply_data(city, root):
 
 def _prices_data(city, root):
     """Prezzi dei rivali: l'indirizzo di ogni edificio e i nomi inglesi dei prodotti."""
-    return {**_address_data(city), 'itemsEn': city['itemsEn']}
+    return {**_address_data(city), 'namesEn': city['namesEn']}
 
 
 def _blackjack_data(city, root):

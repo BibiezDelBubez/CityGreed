@@ -37,5 +37,5 @@ def assemble(data):
 
     labels = add_game_labels(street_labels(buildings), data.labels)
     zones = {k: dict(box=data.zones[k], color=data.zone_colors[k]) for k in data.zones}
-    return dict(buildings=buildings, bg=layers, zones=zones, names=data.names, itemsEn=data.items_en, streets=data.streets,
+    return dict(buildings=buildings, bg=layers, zones=zones, names=data.names, namesEn=data.names_en, streets=data.streets,
                 labels=[[data.streets.get(s, s), x, z, a, p] for s, x, z, a, p in labels])

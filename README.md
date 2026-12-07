@@ -93,7 +93,7 @@ Ogni informazione e ogni passaggio vivono in un solo posto.
 | `citygreed/extract.py` | `GameData`: riunisce tutto quello che serve al disegno |
 | `citygreed/shapes.py`, `background.py`, `labels.py`, `layout.py` | dai dati grezzi alla mappa: sagome, sfondo e strade, nomi delle strade, assemblaggio finale |
 | `citygreed/page.py` | compone le pagine HTML: `PAGES` elenca, per ognuna, parti HTML, stili, script e dati |
-| `data/city.json` | dati della mappa estratti dal gioco (build 3682), compresi i nomi inglesi dei beni (`itemsEn`) |
+| `data/city.json` | dati della mappa estratti dal gioco (build 3682), compresi i nomi inglesi di beni e tipi di attivita' (`namesEn`) |
 | `data/blackjack_rules.json` | regole del blackjack del gioco (mazzo, pagamenti, 17 del banco), con l'indicazione di dove sono state lette |
 | `data/box_sizes.json` | pezzi per scatola di ogni prodotto (non sono nei file del gioco: vedi Crediti) |
 | `web/index.html` | lo scheletro comune alle pagine, con i segnaposto che `build.py html` riempie |
@@ -124,7 +124,7 @@ Ogni pagina include solo i file che le servono (`PAGES` in `citygreed/page.py`, 
 | `supply_sources`, `supply_calc` | Rifornimenti: cosa si legge dal salvataggio; calcolo di consumi e ordini |
 | `datatable`, `supply_columns`, `supply_help`, `supply_view`, `supply_export` | tabella generica e definizione delle colonne; colonne di Rifornimenti; spiegazione; pagina; esportazione |
 | `csv_export` | copia per Excel e scarico CSV di qualunque tabella (comune a Rifornimenti e Prezzi) |
-| `rival_prices`, `prices_view` | Prezzi: righe «rivale, negozio, proprietario dell'edificio, bene, prezzo» lette dal salvataggio, senza DOM; pagina, filtri, colonne ed esportazione |
+| `rival_prices`, `prices_view` | Prezzi: righe «rivale, negozio, tipo di attivita', proprietario dell'edificio, bene, prezzo» lette dal salvataggio, senza DOM; pagina, filtri, colonne ed esportazione |
 | `fileinput` | lettura del file trascinato (comune) |
 | `blackjack_math`, `blackjack_help`, `blackjack_view` | Blackjack: calcolo esatto senza DOM; regole usate; carte inserite e consiglio |
 | `main_map`, `main_supply`, `main_prices`, `main_blackjack` | avvio di ciascuna pagina |
@@ -137,7 +137,7 @@ Con Python 3.10 o successivo, senza altre dipendenze:
 python build.py html
 ```
 
-Unisce `web/` e `data/` e riscrive `mappa_rivali.html`, `rifornimenti.html`, `prezzi_rivali.html` e `blackjack.html` (con `-o CARTELLA` li scrive altrove). Rifornimenti e Prezzi ricevono solo nomi, strade e indirizzi degli edifici, non le forme (Prezzi anche i nomi inglesi dei beni). Alla fine esegue il controllo anti-ripetizioni (`python build.py check`, solo libreria standard).
+Unisce `web/` e `data/` e riscrive `mappa_rivali.html`, `rifornimenti.html`, `prezzi_rivali.html` e `blackjack.html` (con `-o CARTELLA` li scrive altrove). Rifornimenti e Prezzi ricevono solo nomi, strade e indirizzi degli edifici, non le forme (Prezzi anche i nomi inglesi di beni e attivita'). Alla fine esegue il controllo anti-ripetizioni (`python build.py check`, solo libreria standard).
 
 ### Rigenerare i dati dal gioco
 

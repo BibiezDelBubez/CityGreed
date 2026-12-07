@@ -3,13 +3,14 @@ const pricesView = {rival: '', query: '', sortKey: 'rival', dir: 1};
 const PRICE_COLUMNS = [
   textColumn('rival', 'Rivale', r => ownerName(r.rival)),
   textColumn('shop', 'Negozio gestito', r => r.shop),
+  textColumn('kind', 'Tipo di attività', r => r.kind),
   textColumn('owner', 'Rivale che possiede l\'edificio', r => ownerName(r.owner)),
   textColumn('good', 'Bene in vendita', r => r.good),
   column('price', 'Prezzo in quel negozio ($)', r => r.price, {format: v => orNotAvailable(v, priceText), csv: r => r.price === null ? '' : priceText(r.price)})];
 function priceRows() {
   const q = norm(pricesView.query), by = compareBy(PRICE_COLUMNS.find(c => c.key === pricesView.sortKey), pricesView.dir);
   return rivalPriceRows()
-    .filter(r => (!pricesView.rival || r.rival === pricesView.rival) && (!q || norm(r.shop + ' ' + r.good + ' ' + nm(r.item)).includes(q)))
+    .filter(r => (!pricesView.rival || r.rival === pricesView.rival) && (!q || norm(r.shop + ' ' + r.kind + ' ' + r.good + ' ' + nm(r.item)).includes(q)))
     .sort((a, b) => by(a, b) || a.shop.localeCompare(b.shop) || a.good.localeCompare(b.good));
 }
 function renderPrices() {

@@ -3,7 +3,8 @@ import json
 
 NEIGHBOURHOOD = 'ba:neighborhood_'   # prefisso dei nomi di quartiere nel gioco
 ITEM_PREFIX = 'ba:itemname_'
-NAME_PREFIXES = ('ba:businesstype_', 'ba:buildingtype_', NEIGHBOURHOOD, ITEM_PREFIX)   # nomi italiani che servono alla pagina
+BUSINESS_PREFIX = 'ba:businesstype_'
+NAME_PREFIXES = (BUSINESS_PREFIX, 'ba:buildingtype_', NEIGHBOURHOOD, ITEM_PREFIX)   # nomi italiani che servono alla pagina
 
 
 def address(building_fields):
@@ -45,6 +46,6 @@ def read_locale(game, language, prefixes):
     return {k: v for k, v in locale.items() if k.startswith(prefixes)}
 
 
-def read_item_names_en(game):
-    """Nomi inglesi dei prodotti (le liste per chi usa il gioco in inglese)."""
-    return read_locale(game, 'en', ITEM_PREFIX)
+def read_names_en(game):
+    """Nomi inglesi dei prodotti e dei tipi di attivita' (come li vede chi usa il gioco in inglese)."""
+    return read_locale(game, 'en', (ITEM_PREFIX, BUSINESS_PREFIX))
