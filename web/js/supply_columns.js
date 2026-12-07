@@ -1,14 +1,9 @@
 /* ---------- Rifornimenti, colonne: una sola definizione per tabella, ordinamento, totali ed esportazione ---------- */
 const RAW7_LABEL = 'Venduto ultimi 7 giorni', EST_LABEL = 'Stima settimana prossima';   // usate nelle due tabelle e nella spiegazione
-const NOT_AVAILABLE = '<span class="note">n.d.</span>';
-const orNotAvailable = (v, format) => v === null ? NOT_AVAILABLE : format(v);
 const variabilityBadge = cv => {
   if (cv === null) return NOT_AVAILABLE;
   return `<span class="cv ${cv < .12 ? 'ok' : cv < .25 ? 'mid' : 'high'}">${Math.round(cv * 100)}%</span>`;
 };
-/* opzioni: text (colonna di testo), sum (totale in fondo), orderOnly (solo prodotti da importare), exportOnly (non in tabella),
-   format (come si scrive il numero), cell (cella intera), csv (valore esportato) */
-const column = (key, label, value, opt = {}) => ({key, label, value, format: fmt, cell: (r, open) => (opt.format || fmt)(value(r), open), ...opt});
 const PRODUCT_COLUMNS = [
   column('name',  'Prodotto', r => nm(r.key), {text: true, cell: (r, open) => `${open ? '▾' : '▸'} ${esc(nm(r.key))}`}),
   column('shops', 'Negozi', r => r.shops),

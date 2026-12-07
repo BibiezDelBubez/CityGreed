@@ -14,10 +14,19 @@ def _map_data(city, root):
     return city
 
 
+def _address_data(city):
+    """Le pagine che non disegnano la mappa hanno bisogno solo di nomi, strade e dell'indirizzo di ogni edificio."""
+    return {'names': city['names'], 'streets': city['streets'], 'buildings': [{'s': b['s'], 'n': b['n']} for b in city['buildings']]}
+
+
 def _supply_data(city, root):
-    """Rifornimenti non disegna nulla: gli bastano nomi, strade, l'indirizzo di ogni edificio e i pezzi per scatola."""
-    return {'names': city['names'], 'streets': city['streets'], 'buildings': [{'s': b['s'], 'n': b['n']} for b in city['buildings']],
-            'boxes': json.loads(_read(root, 'data', 'box_sizes.json'))}
+    """Rifornimenti: l'indirizzo di ogni edificio e i pezzi per scatola."""
+    return {**_address_data(city), 'boxes': json.loads(_read(root, 'data', 'box_sizes.json'))}
+
+
+def _prices_data(city, root):
+    """Prezzi dei rivali: l'indirizzo di ogni edificio e i nomi inglesi dei prodotti."""
+    return {**_address_data(city), 'itemsEn': city['itemsEn']}
 
 
 def _blackjack_data(city, root):
@@ -35,9 +44,14 @@ PAGES = {
     'supply': {
         'file': 'rifornimenti.html', 'label': 'Rifornimenti', 'drop': True, 'tools': None, 'content': 'supply',
         'scripts': _SHARED_HEAD + ('format', 'stats', 'supply_sources', 'supply_calc', 'datatable', 'supply_columns', 'supply_help',
-                                   'supply_view', 'supply_export') + _SHARED_TAIL + ('main_supply',),
+                                   'supply_view', 'csv_export', 'supply_export') + _SHARED_TAIL + ('main_supply',),
         'styles': _SHARED_STYLE + ('bar', 'datatable', 'supply'),
         'data': _supply_data},
+    'prices': {
+        'file': 'prezzi_rivali.html', 'label': 'Prezzi', 'drop': True, 'tools': None, 'content': 'prices',
+        'scripts': _SHARED_HEAD + ('format', 'datatable', 'rival_prices', 'csv_export', 'prices_view') + _SHARED_TAIL + ('main_prices',),
+        'styles': _SHARED_STYLE + ('bar', 'datatable'),
+        'data': _prices_data},
     'blackjack': {
         'file': 'blackjack.html', 'label': 'Blackjack', 'drop': False, 'tools': None, 'content': 'blackjack',
         'scripts': ('core', 'icons', 'format', 'blackjack_math', 'blackjack_help', 'datatable', 'blackjack_view', 'main_blackjack'),

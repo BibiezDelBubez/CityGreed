@@ -5,6 +5,7 @@ body{margin:0;height:100vh;display:flex;overflow:hidden}
 aside{width:290px;flex:none;background:var(--panel);overflow:auto;padding:12px}
 aside.l{border-right:1px solid var(--line)}
 aside.r{width:390px;border-left:1px solid var(--line)}
+body>section{flex:1;min-width:0;overflow:auto;padding:16px 22px}   /* le schede: Rifornimenti, Blackjack, Prezzi dei rivali */
 body>main{flex:1;position:relative;min-width:0;background:#3d8391;padding:0;margin:0;width:auto}
 h1{font-size:1.25rem;margin:0 0 .7rem;display:flex;align-items:center;gap:.5rem}
 h2{font-size:.82rem;text-transform:uppercase;letter-spacing:.06em;color:var(--mut);margin:1.1rem 0 .35rem;display:flex;align-items:center;gap:.4rem}

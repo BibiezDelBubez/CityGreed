@@ -1,6 +1,7 @@
 /* ---------- nomi del gioco: prodotti, indirizzi, edifici, che cos'e' un negozio ---------- */
 const slug = k => String(k || '').replace(/^ba:[a-z]+_/, '');   // «ba:itemname_hotdog» -> «hotdog»
 const nm = k => D.names[k] || slug(k);
+const itemEn = k => (D.itemsEn && D.itemsEn[k]) || slug(k);   // nome inglese del prodotto
 const NB = x => 'ba:neighborhood_' + x;
 const addrId = (street, number) => street + '|' + number;
 const addrName = b => b.n + ' ' + (D.streets[b.s] || b.s);

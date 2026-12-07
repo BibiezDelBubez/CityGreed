@@ -56,7 +56,7 @@ function bindSupply() {
     '#supMargin': e => supply.margin = Math.max(0, +e.target.value || 0), '#supServices': e => supply.services = e.target.checked,
     '#supStock': e => supply.useStock = e.target.checked, '#supQ': e => listView.query = e.target.value};
   for (const [id, set] of Object.entries(inputs)) $(id).oninput = e => { set(e); renderSupply(); };
-  $('#supCopy').onclick = copyTable;
-  $('#supCsv').onclick = downloadCsv;
+  $('#supCopy').onclick = copySupply;
+  $('#supCsv').onclick = downloadSupply;
   refreshSupply();
 }

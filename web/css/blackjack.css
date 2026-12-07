@@ -1,5 +1,4 @@
 /* Scheda Blackjack */
-#blackjack{flex:1;min-width:0;overflow:auto;padding:16px 22px}
 .bj-grid{display:flex;flex-wrap:wrap;gap:1rem 2.5rem}
 .bj-panel{min-width:18rem}
 .pad{display:flex;flex-wrap:wrap;gap:.4rem;max-width:23rem}

@@ -10,7 +10,9 @@ const businessName = i => (i.r && i.r.BusinessName) || '';
 const quotedName = i => businessName(i) ? ' “' + esc(businessName(i)) + '”' : '';   // nome dell'attivita' tra virgolette, o niente
 function info(b) {
   const id = addrId(b.s, b.n), r = state && state.regs.get(id);
-  if (!r) return {prop: null, tenant: null, biz: null, type: null, mine: false};
+  return r ? regInfo(id, r) : {prop: null, tenant: null, biz: null, type: null, mine: false};
+}
+function regInfo(id, r) {   // chi possiede il palazzo, chi ci ha il locale, chi gestisce l'attivita'
   const type = typeOf(r);
   const owns = state.owned.has(id), rented = !!r.RentedByPlayer, bo = r.businessOwnerRivalId;
   const prop = owns ? 'me' : ownerKey(r.buildingOwnerRivalId);

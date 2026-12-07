@@ -17,6 +17,7 @@ body{margin:0;height:100vh;display:flex;overflow:hidden}
 aside{width:290px;flex:none;background:var(--panel);overflow:auto;padding:12px}
 aside.l{border-right:1px solid var(--line)}
 aside.r{width:390px;border-left:1px solid var(--line)}
+body>section{flex:1;min-width:0;overflow:auto;padding:16px 22px}   /* le schede: Rifornimenti, Blackjack, Prezzi dei rivali */
 body>main{flex:1;position:relative;min-width:0;background:#3d8391;padding:0;margin:0;width:auto}
 h1{font-size:1.25rem;margin:0 0 .7rem;display:flex;align-items:center;gap:.5rem}
 h2{font-size:.82rem;text-transform:uppercase;letter-spacing:.06em;color:var(--mut);margin:1.1rem 0 .35rem;display:flex;align-items:center;gap:.4rem}
@@ -33,12 +34,13 @@ h2{font-size:.82rem;text-transform:uppercase;letter-spacing:.06em;color:var(--mu
 #tabs{width:100%;margin:.7rem 0 0}
 #tabs a{flex:1;padding-inline:.3rem;text-align:center;white-space:nowrap}
 
-/* Barra dei controlli in cima a una scheda (Rifornimenti, Blackjack) */
+/* Barra dei controlli in cima a una scheda (Rifornimenti, Blackjack, Prezzi dei rivali) */
 .bar{display:flex;flex-wrap:wrap;gap:.7rem 1rem;align-items:end;margin-bottom:.6rem}
 .bar>label,.bar>.field{margin:0;font-size:.85rem;color:var(--mut);display:flex;flex-direction:column}
 .bar select,.bar input:not([type=checkbox]){margin:.2rem 0 0;width:11rem}
 .bar input[type=number]{width:7rem}
 .bar button{width:auto;margin:0}
+.bar .btns{display:flex;gap:.5rem}
 
 /* Tabella generica con totali, ordinamento e dettaglio */
 table.data{width:100%;font-size:.92rem}
@@ -52,7 +54,6 @@ table.data tr.sub table{font-size:.88rem;margin:0}
 table.data tfoot td{border-top:2px solid var(--line);font-weight:600}
 
 /* Scheda Blackjack */
-#blackjack{flex:1;min-width:0;overflow:auto;padding:16px 22px}
 .bj-grid{display:flex;flex-wrap:wrap;gap:1rem 2.5rem}
 .bj-panel{min-width:18rem}
 .pad{display:flex;flex-wrap:wrap;gap:.4rem;max-width:23rem}
@@ -70,7 +71,7 @@ table.data tfoot td{border-top:2px solid var(--line);font-weight:600}
 <aside class="l">
   <h1><svg class="ic" data-ic="map-pin"></svg>CityGreed</h1>
 
-  <nav id="tabs" role="group"><a role="button" href="mappa_rivali.html" class="secondary">Mappa</a><a role="button" href="rifornimenti.html" class="secondary">Rifornimenti</a><a role="button" href="blackjack.html" aria-current="page">Blackjack</a></nav>
+  <nav id="tabs" role="group"><a role="button" href="mappa_rivali.html" class="secondary">Mappa</a><a role="button" href="rifornimenti.html" class="secondary">Rifornimenti</a><a role="button" href="prezzi_rivali.html" class="secondary">Prezzi</a><a role="button" href="blackjack.html" aria-current="page">Blackjack</a></nav>
 </aside>
 <section id="blackjack">
   <h1><svg class="ic" data-ic="dices"></svg>Blackjack</h1>
@@ -117,6 +118,7 @@ const fmt = n => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, '.');   
 const percent = x => x === null ? '' : Math.round(x * 100);
 const deltaText = d => { const p = percent(d); return p === '' ? '·' : p === 0 ? '0%' : (p > 0 ? '+' : '−') + Math.abs(p) + '%'; };
 const comma = n => String(n).replace('.', ',');   // virgola decimale italiana
+const priceText = n => comma(n.toFixed(2));   // prezzo con i centesimi: 12,50
 const signedPercent = (x, digits = 1) => {   // +12,3% / −3,0%: guadagno medio in percentuale
   const t = (Math.abs(x) * 100).toFixed(digits);
   return (+t === 0 ? '' : x > 0 ? '+' : '−') + comma(t) + '%';
@@ -227,7 +229,7 @@ function blackjackHelp(rules) {
     ${note('Con queste regole il banco ha sempre un vantaggio sul lungo periodo: la pagina indica la mossa che perde meno, non una vincita sicura. Il blackjack di questo gioco è diverso da quello dei casinò reali, quindi la strategia base che si trova online non vale.', true)}</details>`;
 }
 
-/* ---------- tabella generica con totali, ordinamento e dettaglio che si apre ---------- */
+/* ---------- tabella generica con totali, ordinamento e dettaglio che si apre, e definizione delle colonne ---------- */
 /* Tabella generica. cols = colonne (vedi `column`), sort = {key, dir} rende cliccabili le intestazioni,
    sub = dettaglio che si apre con un clic sulla riga, open = insieme delle chiavi (r.key) delle righe aperte. */
 function dataTable({cols, rows, sort, sub, open}) {
@@ -247,6 +249,13 @@ const compareBy = (col, dir) => (a, b) => {
   const x = col.value(a) ?? -Infinity, y = col.value(b) ?? -Infinity;
   return dir * (typeof x === 'string' ? x.localeCompare(y) : x - y);
 };
+/* ---------- colonne: una sola definizione per tabella, ordinamento, totali ed esportazione ---------- */
+const NOT_AVAILABLE = '<span class="note">n.d.</span>';
+const orNotAvailable = (v, format) => v === null ? NOT_AVAILABLE : format(v);
+/* opzioni: text (colonna di testo), sum (totale in fondo), orderOnly (solo prodotti da importare), exportOnly (non in tabella),
+   format (come si scrive il numero), cell (cella intera), csv (valore esportato) */
+const column = (key, label, value, opt = {}) => ({key, label, value, format: fmt, cell: (r, open) => (opt.format || fmt)(value(r), open), ...opt});
+const textColumn = (key, label, value) => column(key, label, value, {text: true, cell: r => esc(value(r))});   // colonna di testo semplice
 
 /* ---------- Blackjack, pagina: carte inserite e consiglio ---------- */
 const bj = {up: null, cards: []};   // carta scoperta del banco e tue carte

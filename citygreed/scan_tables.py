@@ -2,7 +2,8 @@
 import json
 
 NEIGHBOURHOOD = 'ba:neighborhood_'   # prefisso dei nomi di quartiere nel gioco
-NAME_PREFIXES = ('ba:businesstype_', 'ba:buildingtype_', NEIGHBOURHOOD, 'ba:itemname_')   # nomi italiani che servono alla pagina
+ITEM_PREFIX = 'ba:itemname_'
+NAME_PREFIXES = ('ba:businesstype_', 'ba:buildingtype_', NEIGHBOURHOOD, ITEM_PREFIX)   # nomi italiani che servono alla pagina
 
 
 def address(building_fields):
@@ -35,7 +36,15 @@ def read_tables(game):
         c = t.get('cityMapZoneColor')
         if c:
             colors[t['neighbourhood']] = '#%02x%02x%02x' % tuple(round(c[x] * 255) for x in 'rgb')
-    locale = json.load(open(game.streaming('locale', 'it.json'), encoding='utf-8-sig'))
-    names = {k: v for k, v in locale.items()
-             if k.startswith(NAME_PREFIXES)}
-    return sizes, streets, colors, names
+    return sizes, streets, colors, read_locale(game, 'it', NAME_PREFIXES)
+
+
+def read_locale(game, language, prefixes):
+    """Testi del gioco in una lingua ('it', 'en'...) le cui chiavi iniziano con uno dei prefissi."""
+    locale = json.load(open(game.streaming('locale', language + '.json'), encoding='utf-8-sig'))
+    return {k: v for k, v in locale.items() if k.startswith(prefixes)}
+
+
+def read_item_names_en(game):
+    """Nomi inglesi dei prodotti (le liste per chi usa il gioco in inglese)."""
+    return read_locale(game, 'en', ITEM_PREFIX)

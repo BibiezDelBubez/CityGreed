@@ -10,8 +10,8 @@ Progetto amatoriale, non ufficiale e non affiliato a Hovgaard Games.
 
 ## Uso
 
-1. Apri nel browser `mappa_rivali.html` (la mappa), `rifornimenti.html` (i consumi dei negozi) o `blackjack.html`. Sono file indipendenti: non serve installare nulla né essere online. In alto a sinistra i pulsanti portano alle altre pagine.
-2. Mappa e Rifornimenti: trascina nella pagina un salvataggio `.hsg`. Il file viene solo letto, resta sul tuo computer. Passando all'altra pagina va trascinato di nuovo. Il Blackjack non ne ha bisogno.
+1. Apri nel browser `mappa_rivali.html` (la mappa), `rifornimenti.html` (i consumi dei negozi), `prezzi_rivali.html` (i prezzi dei rivali, scaricabili in CSV) o `blackjack.html`. Sono file indipendenti: non serve installare nulla né essere online. In alto a sinistra i pulsanti portano alle altre pagine.
+2. Mappa, Rifornimenti e Prezzi: trascina nella pagina un salvataggio `.hsg`. Il file viene solo letto, resta sul tuo computer. Passando all'altra pagina va trascinato di nuovo. Il Blackjack non ne ha bisogno.
 3. Dopo aver salvato in gioco, trascinalo di nuovo.
 
 Su Windows i salvataggi si trovano qui:
@@ -86,19 +86,19 @@ Ogni informazione e ogni passaggio vivono in un solo posto.
 
 | Percorso | Cosa contiene |
 |---|---|
-| `mappa_rivali.html`, `rifornimenti.html`, `blackjack.html` | le tre pagine pronte all'uso (generate: non si modificano a mano) |
+| `mappa_rivali.html`, `rifornimenti.html`, `prezzi_rivali.html`, `blackjack.html` | le quattro pagine pronte all'uso (generate: non si modificano a mano) |
 | `build.py` | l'unico punto di ingresso: `extract`, `html`, `all`, `check` |
 | `citygreed/maths.py`, `citygreed/unity.py` | matematica (quaternioni, guscio convesso) e lettura dei file Unity: classi, trasformazioni 3D, riferimenti |
 | `citygreed/scan_tables.py`, `scan_buildings.py`, `scan_geometry.py`, `scan_city.py` | che cosa si legge dal gioco: tabelle e nomi; porte, componenti e ville; geometrie; nomi delle strade e quartieri |
 | `citygreed/extract.py` | `GameData`: riunisce tutto quello che serve al disegno |
 | `citygreed/shapes.py`, `background.py`, `labels.py`, `layout.py` | dai dati grezzi alla mappa: sagome, sfondo e strade, nomi delle strade, assemblaggio finale |
 | `citygreed/page.py` | compone le pagine HTML: `PAGES` elenca, per ognuna, parti HTML, stili, script e dati |
-| `data/city.json` | dati della mappa estratti dal gioco (build 3682) |
+| `data/city.json` | dati della mappa estratti dal gioco (build 3682), compresi i nomi inglesi dei beni (`itemsEn`) |
 | `data/blackjack_rules.json` | regole del blackjack del gioco (mazzo, pagamenti, 17 del banco), con l'indicazione di dove sono state lette |
 | `data/box_sizes.json` | pezzi per scatola di ogni prodotto (non sono nei file del gioco: vedi Crediti) |
 | `web/index.html` | lo scheletro comune alle pagine, con i segnaposto che `build.py html` riempie |
-| `web/html/` | le parti HTML: `drop` (riquadro del salvataggio, comune a Mappa e Rifornimenti), `map_tools`, `map`, `supply`, `blackjack` |
-| `web/css/` | lo stile, un file per area: `base`, `menus`, `sidebar` (comuni); `map_tools`, `map`, `summary` (Mappa); `bar` (barra dei controlli), `datatable` (tabella): Rifornimenti e Blackjack; `supply` (Rifornimenti); `blackjack` |
+| `web/html/` | le parti HTML: `drop` (riquadro del salvataggio, comune a Mappa, Rifornimenti e Prezzi), `map_tools`, `map`, `supply`, `prices`, `blackjack` |
+| `web/css/` | lo stile, un file per area: `base`, `menus`, `sidebar` (comuni); `map_tools`, `map`, `summary` (Mappa); `bar` (barra dei controlli), `datatable` (tabella): Rifornimenti, Prezzi e Blackjack; `supply` (Rifornimenti); `blackjack` |
 | `web/js/` | il codice, un file per responsabilità (elenco sotto) |
 | `web/vendor/` | Pico CSS e icone |
 | `tools/mkicons.py` | rigenera le icone dalla libreria Lucide |
@@ -108,7 +108,7 @@ Ogni informazione e ogni passaggio vivono in un solo posto.
 
 ### I file di `web/js/`
 
-Ogni pagina include solo i file che le servono (`PAGES` in `citygreed/page.py`, che ne fissa anche l'ordine di esecuzione). Comuni a Mappa e Rifornimenti: `core`, `names`, `icons`, `biz_icons`, `config`, `odin`, `save`, `model`, `menus`, `fileinput`. Il Blackjack usa solo `core`, `icons`, `format`, `datatable` e i suoi.
+Ogni pagina include solo i file che le servono (`PAGES` in `citygreed/page.py`, che ne fissa anche l'ordine di esecuzione). Comuni a Mappa, Rifornimenti e Prezzi: `core`, `names`, `icons`, `biz_icons`, `config`, `odin`, `save`, `model`, `menus`, `fileinput`. Il Blackjack usa solo `core`, `icons`, `format`, `datatable` e i suoi.
 
 | File | Responsabilità |
 |---|---|
@@ -122,10 +122,12 @@ Ogni pagina include solo i file che le servono (`PAGES` in `citygreed/page.py`, 
 | `menus`, `controls` | menu a scelta multipla (comune); controlli della mappa |
 | `info`, `summary`, `search` | scheda e tooltip dell'edificio; tabelle di confronto; ricerca |
 | `supply_sources`, `supply_calc` | Rifornimenti: cosa si legge dal salvataggio; calcolo di consumi e ordini |
-| `datatable`, `supply_columns`, `supply_help`, `supply_view`, `supply_export` | tabella generica; colonne; spiegazione; pagina; esportazione |
+| `datatable`, `supply_columns`, `supply_help`, `supply_view`, `supply_export` | tabella generica e definizione delle colonne; colonne di Rifornimenti; spiegazione; pagina; esportazione |
+| `csv_export` | copia per Excel e scarico CSV di qualunque tabella (comune a Rifornimenti e Prezzi) |
+| `rival_prices`, `prices_view` | Prezzi: righe «rivale, negozio, proprietario dell'edificio, bene, prezzo» lette dal salvataggio, senza DOM; pagina, filtri, colonne ed esportazione |
 | `fileinput` | lettura del file trascinato (comune) |
 | `blackjack_math`, `blackjack_help`, `blackjack_view` | Blackjack: calcolo esatto senza DOM; regole usate; carte inserite e consiglio |
-| `main_map`, `main_supply`, `main_blackjack` | avvio di ciascuna pagina |
+| `main_map`, `main_supply`, `main_prices`, `main_blackjack` | avvio di ciascuna pagina |
 
 ### Ricomporre la pagina
 
@@ -135,7 +137,7 @@ Con Python 3.10 o successivo, senza altre dipendenze:
 python build.py html
 ```
 
-Unisce `web/` e `data/` e riscrive `mappa_rivali.html`, `rifornimenti.html` e `blackjack.html` (con `-o CARTELLA` li scrive altrove). La pagina Rifornimenti riceve solo nomi, strade e indirizzi degli edifici, non le forme. Alla fine esegue il controllo anti-ripetizioni (`python build.py check`, solo libreria standard).
+Unisce `web/` e `data/` e riscrive `mappa_rivali.html`, `rifornimenti.html`, `prezzi_rivali.html` e `blackjack.html` (con `-o CARTELLA` li scrive altrove). Rifornimenti e Prezzi ricevono solo nomi, strade e indirizzi degli edifici, non le forme (Prezzi anche i nomi inglesi dei beni). Alla fine esegue il controllo anti-ripetizioni (`python build.py check`, solo libreria standard).
 
 ### Rigenerare i dati dal gioco
 

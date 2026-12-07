@@ -1,9 +1,7 @@
 /* Scheda Rifornimenti */
-#supply{flex:1;min-width:0;overflow:auto;padding:16px 22px}
 #supply .bar details.dropdown{margin:.2rem 0 0;width:13rem}
 #supply .bar>label.check{flex-direction:row;align-items:center;gap:.4rem;padding-bottom:.5rem}
 #supply .bar>label.check input{margin:0}
-#supply .btns{display:flex;gap:.5rem}
 #supply h2{margin-top:1.4rem}
 td.short{color:#ffb4a8}
 .cv{padding:1px 7px;border-radius:9px;font-size:.85rem}

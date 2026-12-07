@@ -17,6 +17,7 @@ body{margin:0;height:100vh;display:flex;overflow:hidden}
 aside{width:290px;flex:none;background:var(--panel);overflow:auto;padding:12px}
 aside.l{border-right:1px solid var(--line)}
 aside.r{width:390px;border-left:1px solid var(--line)}
+body>section{flex:1;min-width:0;overflow:auto;padding:16px 22px}   /* le schede: Rifornimenti, Blackjack, Prezzi dei rivali */
 body>main{flex:1;position:relative;min-width:0;background:#3d8391;padding:0;margin:0;width:auto}
 h1{font-size:1.25rem;margin:0 0 .7rem;display:flex;align-items:center;gap:.5rem}
 h2{font-size:.82rem;text-transform:uppercase;letter-spacing:.06em;color:var(--mut);margin:1.1rem 0 .35rem;display:flex;align-items:center;gap:.4rem}
@@ -45,12 +46,13 @@ input[type=color]::-webkit-color-swatch-wrapper{padding:0}
 #tabs{width:100%;margin:.7rem 0 0}
 #tabs a{flex:1;padding-inline:.3rem;text-align:center;white-space:nowrap}
 
-/* Barra dei controlli in cima a una scheda (Rifornimenti, Blackjack) */
+/* Barra dei controlli in cima a una scheda (Rifornimenti, Blackjack, Prezzi dei rivali) */
 .bar{display:flex;flex-wrap:wrap;gap:.7rem 1rem;align-items:end;margin-bottom:.6rem}
 .bar>label,.bar>.field{margin:0;font-size:.85rem;color:var(--mut);display:flex;flex-direction:column}
 .bar select,.bar input:not([type=checkbox]){margin:.2rem 0 0;width:11rem}
 .bar input[type=number]{width:7rem}
 .bar button{width:auto;margin:0}
+.bar .btns{display:flex;gap:.5rem}
 
 /* Tabella generica con totali, ordinamento e dettaglio */
 table.data{width:100%;font-size:.92rem}
@@ -64,11 +66,9 @@ table.data tr.sub table{font-size:.88rem;margin:0}
 table.data tfoot td{border-top:2px solid var(--line);font-weight:600}
 
 /* Scheda Rifornimenti */
-#supply{flex:1;min-width:0;overflow:auto;padding:16px 22px}
 #supply .bar details.dropdown{margin:.2rem 0 0;width:13rem}
 #supply .bar>label.check{flex-direction:row;align-items:center;gap:.4rem;padding-bottom:.5rem}
 #supply .bar>label.check input{margin:0}
-#supply .btns{display:flex;gap:.5rem}
 #supply h2{margin-top:1.4rem}
 td.short{color:#ffb4a8}
 .cv{padding:1px 7px;border-radius:9px;font-size:.85rem}
@@ -85,7 +85,7 @@ details.how p{margin:.4rem 0}
   <h1><svg class="ic" data-ic="map-pin"></svg>CityGreed</h1>
   <label id="drop"><svg class="ic" data-ic="upload"></svg>Trascina qui il salvataggio <b>.hsg</b><br>oppure clicca per sceglierlo<input id="file" type="file" accept=".hsg" hidden></label>
   <div id="info">Il file viene letto solo nel tuo browser e non viene modificato.</div>
-  <nav id="tabs" role="group"><a role="button" href="mappa_rivali.html" class="secondary">Mappa</a><a role="button" href="rifornimenti.html" aria-current="page">Rifornimenti</a><a role="button" href="blackjack.html" class="secondary">Blackjack</a></nav>
+  <nav id="tabs" role="group"><a role="button" href="mappa_rivali.html" class="secondary">Mappa</a><a role="button" href="rifornimenti.html" aria-current="page">Rifornimenti</a><a role="button" href="prezzi_rivali.html" class="secondary">Prezzi</a><a role="button" href="blackjack.html" class="secondary">Blackjack</a></nav>
 </aside>
 <section id="supply">
   <h1><svg class="ic" data-ic="store"></svg>Rifornimenti</h1>
@@ -126,6 +126,7 @@ const norm = s => String(s ?? '').toLowerCase().normalize('NFD').replace(/[̀-ͯ
 /* ---------- nomi del gioco: prodotti, indirizzi, edifici, che cos'e' un negozio ---------- */
 const slug = k => String(k || '').replace(/^ba:[a-z]+_/, '');   // «ba:itemname_hotdog» -> «hotdog»
 const nm = k => D.names[k] || slug(k);
+const itemEn = k => (D.itemsEn && D.itemsEn[k]) || slug(k);   // nome inglese del prodotto
 const NB = x => 'ba:neighborhood_' + x;
 const addrId = (street, number) => street + '|' + number;
 const addrName = b => b.n + ' ' + (D.streets[b.s] || b.s);
@@ -264,7 +265,9 @@ const businessName = i => (i.r && i.r.BusinessName) || '';
 const quotedName = i => businessName(i) ? ' “' + esc(businessName(i)) + '”' : '';   // nome dell'attivita' tra virgolette, o niente
 function info(b) {
   const id = addrId(b.s, b.n), r = state && state.regs.get(id);
-  if (!r) return {prop: null, tenant: null, biz: null, type: null, mine: false};
+  return r ? regInfo(id, r) : {prop: null, tenant: null, biz: null, type: null, mine: false};
+}
+function regInfo(id, r) {   // chi possiede il palazzo, chi ci ha il locale, chi gestisce l'attivita'
   const type = typeOf(r);
   const owns = state.owned.has(id), rented = !!r.RentedByPlayer, bo = r.businessOwnerRivalId;
   const prop = owns ? 'me' : ownerKey(r.buildingOwnerRivalId);
@@ -323,6 +326,7 @@ const fmt = n => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, '.');   
 const percent = x => x === null ? '' : Math.round(x * 100);
 const deltaText = d => { const p = percent(d); return p === '' ? '·' : p === 0 ? '0%' : (p > 0 ? '+' : '−') + Math.abs(p) + '%'; };
 const comma = n => String(n).replace('.', ',');   // virgola decimale italiana
+const priceText = n => comma(n.toFixed(2));   // prezzo con i centesimi: 12,50
 const signedPercent = (x, digits = 1) => {   // +12,3% / −3,0%: guadagno medio in percentuale
   const t = (Math.abs(x) * 100).toFixed(digits);
   return (+t === 0 ? '' : x > 0 ? '+' : '−') + comma(t) + '%';
@@ -504,7 +508,7 @@ const PALLET_SHELF_BOXES = 60, STORAGE_SHELF_BOXES = 16;
 const boxSizeOf = r => D.boxes[slug(r.key)] ?? null;
 const boxesOf = r => boxSizeOf(r) ? Math.ceil(orderOf(r) / boxSizeOf(r)) : null;   // null = misura della scatola sconosciuta
 
-/* ---------- tabella generica con totali, ordinamento e dettaglio che si apre ---------- */
+/* ---------- tabella generica con totali, ordinamento e dettaglio che si apre, e definizione delle colonne ---------- */
 /* Tabella generica. cols = colonne (vedi `column`), sort = {key, dir} rende cliccabili le intestazioni,
    sub = dettaglio che si apre con un clic sulla riga, open = insieme delle chiavi (r.key) delle righe aperte. */
 function dataTable({cols, rows, sort, sub, open}) {
@@ -524,18 +528,20 @@ const compareBy = (col, dir) => (a, b) => {
   const x = col.value(a) ?? -Infinity, y = col.value(b) ?? -Infinity;
   return dir * (typeof x === 'string' ? x.localeCompare(y) : x - y);
 };
+/* ---------- colonne: una sola definizione per tabella, ordinamento, totali ed esportazione ---------- */
+const NOT_AVAILABLE = '<span class="note">n.d.</span>';
+const orNotAvailable = (v, format) => v === null ? NOT_AVAILABLE : format(v);
+/* opzioni: text (colonna di testo), sum (totale in fondo), orderOnly (solo prodotti da importare), exportOnly (non in tabella),
+   format (come si scrive il numero), cell (cella intera), csv (valore esportato) */
+const column = (key, label, value, opt = {}) => ({key, label, value, format: fmt, cell: (r, open) => (opt.format || fmt)(value(r), open), ...opt});
+const textColumn = (key, label, value) => column(key, label, value, {text: true, cell: r => esc(value(r))});   // colonna di testo semplice
 
 /* ---------- Rifornimenti, colonne: una sola definizione per tabella, ordinamento, totali ed esportazione ---------- */
 const RAW7_LABEL = 'Venduto ultimi 7 giorni', EST_LABEL = 'Stima settimana prossima';   // usate nelle due tabelle e nella spiegazione
-const NOT_AVAILABLE = '<span class="note">n.d.</span>';
-const orNotAvailable = (v, format) => v === null ? NOT_AVAILABLE : format(v);
 const variabilityBadge = cv => {
   if (cv === null) return NOT_AVAILABLE;
   return `<span class="cv ${cv < .12 ? 'ok' : cv < .25 ? 'mid' : 'high'}">${Math.round(cv * 100)}%</span>`;
 };
-/* opzioni: text (colonna di testo), sum (totale in fondo), orderOnly (solo prodotti da importare), exportOnly (non in tabella),
-   format (come si scrive il numero), cell (cella intera), csv (valore esportato) */
-const column = (key, label, value, opt = {}) => ({key, label, value, format: fmt, cell: (r, open) => (opt.format || fmt)(value(r), open), ...opt});
 const PRODUCT_COLUMNS = [
   column('name',  'Prodotto', r => nm(r.key), {text: true, cell: (r, open) => `${open ? '▾' : '▸'} ${esc(nm(r.key))}`}),
   column('shops', 'Negozi', r => r.shops),
@@ -634,31 +640,37 @@ function bindSupply() {
     '#supMargin': e => supply.margin = Math.max(0, +e.target.value || 0), '#supServices': e => supply.services = e.target.checked,
     '#supStock': e => supply.useStock = e.target.checked, '#supQ': e => listView.query = e.target.value};
   for (const [id, set] of Object.entries(inputs)) $(id).oninput = e => { set(e); renderSupply(); };
-  $('#supCopy').onclick = copyTable;
-  $('#supCsv').onclick = downloadCsv;
+  $('#supCopy').onclick = copySupply;
+  $('#supCsv').onclick = downloadSupply;
   refreshSupply();
 }
 
-/* ---------- Rifornimenti, esportazione: stesse colonne della tabella, piu' codice e importazione ---------- */
-function exportTable() {
-  const value = (c, r) => (c.orderOnly && !r.imported) ? '' : c.csv ? c.csv(r) : typeof c.value(r) === 'number' ? Math.round(c.value(r)) : c.value(r);
-  return [PRODUCT_COLUMNS.map(c => c.label), ...state.supplyList.map(r => PRODUCT_COLUMNS.map(c => value(c, r)))];
+/* ---------- esportazione di una tabella: righe di valori, copia per Excel e file CSV ---------- */
+/* Intestazioni piu' una riga per elemento. `value(colonna, riga)` sceglie cosa scrivere: predefinito csv() della colonna, se c'e', altrimenti il valore. */
+function tableRows(cols, rows, value = (c, r) => c.csv ? c.csv(r) : c.value(r)) {
+  return [cols.map(c => c.label), ...rows.map(r => cols.map(c => value(c, r)))];
 }
-function copyTable() {
-  const text = exportTable().map(r => r.join('\t')).join('\n');
-  const done = () => { const b = $('#supCopy'), t = b.textContent; b.textContent = 'Copiato'; setTimeout(() => b.textContent = t, 1200); };
+function copyRows(rows, button) {
+  const text = rows.map(r => r.join('\t')).join('\n');
+  const done = () => { const t = button.textContent; button.textContent = 'Copiato'; setTimeout(() => button.textContent = t, 1200); };
   const fallback = () => { const t = document.createElement('textarea'); t.value = text; document.body.appendChild(t); t.select(); document.execCommand('copy'); t.remove(); done(); };
   navigator.clipboard ? navigator.clipboard.writeText(text).then(done, fallback) : fallback();
 }
-function downloadCsv() {
+function saveCsv(rows, filename) {
   const quote = v => /[;"\n]/.test(v) ? '"' + String(v).replace(/"/g, '""') + '"' : v;
-  const csv = '﻿' + exportTable().map(r => r.map(quote).join(';')).join('\r\n');
+  const csv = '﻿' + rows.map(r => r.map(quote).join(';')).join('\r\n');
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob([csv], {type: 'text/csv;charset=utf-8'}));
-  a.download = 'rifornimenti-giorno-' + (state.day - 1) + '.csv';
+  a.download = filename;
   a.click(); URL.revokeObjectURL(a.href);
 }
 
+
+/* ---------- Rifornimenti, esportazione: stesse colonne della tabella, piu' codice e importazione ---------- */
+const supplyCellValue = (c, r) => (c.orderOnly && !r.imported) ? '' : c.csv ? c.csv(r) : typeof c.value(r) === 'number' ? Math.round(c.value(r)) : c.value(r);
+const exportTable = () => tableRows(PRODUCT_COLUMNS, state.supplyList, supplyCellValue);
+const copySupply = () => copyRows(exportTable(), $('#supCopy'));
+const downloadSupply = () => saveCsv(exportTable(), 'rifornimenti-giorno-' + (state.day - 1) + '.csv');
 
 /* ---------- lettura del file: trascinamento, selezione, decompressione ---------- */
 async function loadFile(file) {

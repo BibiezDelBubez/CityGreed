@@ -1,4 +1,4 @@
-/* ---------- tabella generica con totali, ordinamento e dettaglio che si apre ---------- */
+/* ---------- tabella generica con totali, ordinamento e dettaglio che si apre, e definizione delle colonne ---------- */
 /* Tabella generica. cols = colonne (vedi `column`), sort = {key, dir} rende cliccabili le intestazioni,
    sub = dettaglio che si apre con un clic sulla riga, open = insieme delle chiavi (r.key) delle righe aperte. */
 function dataTable({cols, rows, sort, sub, open}) {
@@ -18,3 +18,10 @@ const compareBy = (col, dir) => (a, b) => {
   const x = col.value(a) ?? -Infinity, y = col.value(b) ?? -Infinity;
   return dir * (typeof x === 'string' ? x.localeCompare(y) : x - y);
 };
+/* ---------- colonne: una sola definizione per tabella, ordinamento, totali ed esportazione ---------- */
+const NOT_AVAILABLE = '<span class="note">n.d.</span>';
+const orNotAvailable = (v, format) => v === null ? NOT_AVAILABLE : format(v);
+/* opzioni: text (colonna di testo), sum (totale in fondo), orderOnly (solo prodotti da importare), exportOnly (non in tabella),
+   format (come si scrive il numero), cell (cella intera), csv (valore esportato) */
+const column = (key, label, value, opt = {}) => ({key, label, value, format: fmt, cell: (r, open) => (opt.format || fmt)(value(r), open), ...opt});
+const textColumn = (key, label, value) => column(key, label, value, {text: true, cell: r => esc(value(r))});   // colonna di testo semplice
