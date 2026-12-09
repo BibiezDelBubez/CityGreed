@@ -124,7 +124,7 @@ Ogni pagina include solo i file che le servono (`PAGES` in `citygreed/page.py`, 
 | `supply_sources`, `supply_calc` | Rifornimenti: cosa si legge dal salvataggio; calcolo di consumi e ordini |
 | `datatable`, `supply_columns`, `supply_help`, `supply_view`, `supply_export` | tabella generica e definizione delle colonne; colonne di Rifornimenti; spiegazione; pagina; esportazione |
 | `csv_export` | copia per Excel e scarico CSV di qualunque tabella (comune a Rifornimenti e Prezzi) |
-| `rival_prices`, `prices_view` | Prezzi: righe «rivale, negozio, tipo di attivita', proprietario dell'edificio, bene, prezzo» lette dal salvataggio, senza DOM; pagina, filtri, colonne ed esportazione |
+| `rival_prices`, `prices_view` | Prezzi: righe «rivale, negozio, quartiere, tipo di attivita', proprietario dell'edificio, bene, prezzo» lette dal salvataggio, senza DOM; pagina, filtri, colonne ed esportazione |
 | `fileinput` | lettura del file trascinato (comune) |
 | `blackjack_math`, `blackjack_help`, `blackjack_view` | Blackjack: calcolo esatto senza DOM; regole usate; carte inserite e consiglio |
 | `main_map`, `main_supply`, `main_prices`, `main_blackjack` | avvio di ciascuna pagina |
