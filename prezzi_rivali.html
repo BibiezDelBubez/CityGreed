@@ -349,14 +349,14 @@ function shopGoods(r) {
   const sold = listItems(r.cachedAvailableProducts);
   return (sold.length ? sold : [...prices.keys()]).map(item => ({item, price: prices.has(item) ? prices.get(item) : null}));
 }
-/* Una riga per bene di ogni negozio gestito da un rivale: {rival, shop, kind, owner, item, good, price}. */
+/* Una riga per bene di ogni negozio gestito da un rivale: {rival, shop, hood, kind, owner, item, good, price}. */
 function rivalPriceRows() {
   const rows = [];
   for (const [id, r] of state.regs) {
     const i = regInfo(id, r);
     if (!isShopType(i.type) || !i.biz || i.biz === 'me') continue;
     const b = BUILDING.get(id), shop = (r.BusinessName ? r.BusinessName + ' — ' : '') + (b ? addrName(b) : id);
-    for (const g of shopGoods(r)) rows.push({rival: i.biz, shop, kind: nameEn(i.type), owner: i.prop, item: g.item, good: nameEn(g.item), price: g.price});
+    for (const g of shopGoods(r)) rows.push({rival: i.biz, shop, hood: b ? nm(b.nb) : '', kind: nameEn(i.type), owner: i.prop, item: g.item, good: nameEn(g.item), price: g.price});
   }
   return rows;
 }
@@ -387,6 +387,7 @@ const pricesView = {rival: '', query: '', sortKey: 'rival', dir: 1};
 const PRICE_COLUMNS = [
   textColumn('rival', 'Rivale', r => ownerName(r.rival)),
   textColumn('shop', 'Negozio gestito', r => r.shop),
+  textColumn('hood', 'Quartiere', r => r.hood),
   textColumn('kind', 'Tipo di attività', r => r.kind),
   textColumn('owner', 'Rivale che possiede l\'edificio', r => ownerName(r.owner)),
   textColumn('good', 'Bene in vendita', r => r.good),

@@ -3,6 +3,7 @@ const pricesView = {rival: '', query: '', sortKey: 'rival', dir: 1};
 const PRICE_COLUMNS = [
   textColumn('rival', 'Rivale', r => ownerName(r.rival)),
   textColumn('shop', 'Negozio gestito', r => r.shop),
+  textColumn('hood', 'Quartiere', r => r.hood),
   textColumn('kind', 'Tipo di attività', r => r.kind),
   textColumn('owner', 'Rivale che possiede l\'edificio', r => ownerName(r.owner)),
   textColumn('good', 'Bene in vendita', r => r.good),
