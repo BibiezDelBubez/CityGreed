@@ -1,9 +1,10 @@
 # CityGreed
 
-Tre strumenti per **Big Ambitions**, ognuno in un solo file. I primi due leggono un salvataggio `.hsg`:
+Quattro strumenti per **Big Ambitions**, ognuno in un solo file. I primi tre leggono un salvataggio `.hsg`:
 
 - **Mappa**: mostra su una pianta della città che cosa possiedono, affittano e gestiscono i quattro rivali principali (Huang Guo, Ingrid Schneider, Jessica Johnson, Thierry Laurent Moreau).
 - **Rifornimenti**: quanto consumano in una settimana i tuoi negozi, prodotto per prodotto, per calcolare l'ordine totale.
+- **Prezzi**: a che prezzo ogni negozio gestito da un rivale vende ciascun bene, con quartiere e tipo di attività.
 - **Blackjack**: scrivi la carta scoperta del banco e le tue carte, man mano che cambiano, e ti dice la mossa che perde meno (non legge salvataggi).
 
 Progetto amatoriale, non ufficiale e non affiliato a Hovgaard Games.
@@ -46,6 +47,14 @@ Come si calcola la stima: vendite giornaliere di ogni negozio e prodotto, divise
 
 Quanto è affidabile: simulando di essere una settimana prima su due salvataggi di aziende diverse, l'errore per prodotto (pesato sulle quantità) è stato dell'8–13% e la stima restava il 6–9% sotto il reale, perché la catena stava crescendo. Per questo il margine predefinito è 10%. La prova ha un solo punto di partenza per salvataggio e va letta come un'indicazione.
 
+### Pagina Prezzi
+
+- Una riga per ogni bene in vendita in ogni negozio gestito da un rivale: rivale, negozio gestito (nome dell'attività e indirizzo), quartiere, tipo di attività, rivale che possiede l'edificio, bene e prezzo. Sono esclusi i tuoi negozi e le sedi, i magazzini e le fabbriche, che non vendono al pubblico.
+- Beni in vendita: l'elenco dei prodotti disponibili del negozio; se è vuoto valgono tutti i prezzi salvati. Se il prezzo di un bene manca nel salvataggio la cella mostra «n.d.».
+- I prezzi sono quelli salvati nel file (la pagina indica il giorno): cambiano ogni giorno, salva in gioco e trascina di nuovo il file per aggiornarli. Non c'è storico.
+- Filtro per rivale e ricerca per negozio, tipo di attività o bene (non per quartiere né per proprietario dell'edificio). Clic sull'intestazione di una colonna per ordinare.
+- Esporta in CSV (`prezzi-rivali-giorno-N.csv`, separatore `;`) o copia negli appunti.
+
 ### Pagina Blackjack
 
 - Scegli la carta scoperta del banco e le tue carte (10, J, Q e K sono un solo pulsante «10»); la pagina calcola il valore atteso di ogni mossa possibile e consiglia la migliore: Carta, Stai, Arrenditi e, con un asso scoperto, Assicurazione.
@@ -74,6 +83,7 @@ Le tabelle contano sempre tutto, anche con i filtri attivi.
 - Il conteggio "Tue attività" esclude sedi, magazzini e fabbriche (deduzione, non una regola confermata). La soglia di 2 attività viene dalla community.
 - La visualizzazione degli immobili di tua proprietà non è stata verificata con un salvataggio che ne contenga.
 - Provato con salvataggi delle build 3674 e 3682, in Chrome. Altri browser non sono stati provati.
+- Prezzi: sono quelli del giorno del salvataggio; la pagina non tiene uno storico.
 - Rifornimenti: le vendite sono un minimo della domanda. Se uno scaffale si svuota a metà giornata, il consumo vero è più alto e la pagina non può saperlo.
 - Rifornimenti: il gioco conserva circa 16 giorni di storico per negozio. I negozi aperti da meno giorni hanno stime basate su quelli che hanno. Con meno di 7 giorni la pagina avvisa.
 - Rifornimenti: i servizi sono riconosciuti dal nome del prodotto (`fee`, `covercharge`, `ticket`), non da un campo del gioco, che non ho trovato.
